@@ -128,6 +128,29 @@
     </div>
   </main>
 
+  <!-- Firebase JS SDK v13.1.0 (for Cloud Role Authentication) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6RKG_E0KF92rB0qBrBYDYEr6w6R4L74Q",
+      authDomain: "sibaqx.firebaseapp.com",
+      projectId: "sibaqx",
+      storageBucket: "sibaqx.firebasestorage.app",
+      messagingSenderId: "1098463628698",
+      appId: "1:1098463628698:web:557d8098376d9c9b087e23",
+      measurementId: "G-M6TGM154H0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    window.SibaqFirebase = { app, auth, db, signInAnonymously, collection, getDocs };
+    signInAnonymously(auth).catch(() => {});
+  </script>
+
   <script src="script.js"></script>
 </body>
 </html>

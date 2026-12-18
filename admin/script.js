@@ -136,24 +136,36 @@ document.addEventListener('DOMContentLoaded', () => {
       submitBtn.classList.add('loading');
       submitBtn.disabled = true;
 
-      setTimeout(() => {
-        submitBtn.classList.remove('loading');
-        submitBtn.disabled = false;
-
+      setTimeout(async () => {
         const normalizedEmail = emailVal.toLowerCase();
-        // Check saved Judge Role accounts
+        // Check saved Judge Role accounts (localStorage + Firebase Cloud Firestore)
         let matchedRole = null;
+        const rolesList = [];
         try {
           const savedRoles = JSON.parse(localStorage.getItem('sibaq_roles') || '[]');
-          if (Array.isArray(savedRoles)) {
-            matchedRole = savedRoles.find(
-              (r) =>
-                r &&
-                String(r.username || '').trim().toLowerCase() === normalizedEmail &&
-                String(r.password || '') === passwordVal
-            );
-          }
+          if (Array.isArray(savedRoles)) rolesList.push(...savedRoles);
         } catch (err) {}
+
+        if (window.SibaqFirebase?.db && window.SibaqFirebase?.collection && window.SibaqFirebase?.getDocs) {
+          try {
+            const { db, collection, getDocs } = window.SibaqFirebase;
+            const snap = await getDocs(collection(db, 'roles'));
+            snap.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data) rolesList.push({ ...data, id: data.id || docSnap.id });
+            });
+          } catch (err) {}
+        }
+
+        matchedRole = rolesList.find(
+          (r) =>
+            r &&
+            String(r.username || '').trim().toLowerCase() === normalizedEmail &&
+            String(r.password || '') === passwordVal
+        );
+
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
 
         // Match template Admin credentials or Judge Role credentials
         if (normalizedEmail === 'zuhail@sibaq.com' && passwordVal === '340340') {
