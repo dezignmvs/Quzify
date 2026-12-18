@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <meta name="description" content="Admin portal data management." />
+
+  <!-- Modern Clean Typography & Hugeicons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <!-- Desktop / Tablet Only Device Guard (Blocks Mobile & Small Screens < 768px) -->
+  <div class="device-guard-overlay" id="deviceGuardOverlay" role="alert">
+    <div class="device-guard-card">
+      <div class="device-guard-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+      </div>
+      <span class="device-guard-badge">DESKTOP &amp; TABLET ONLY</span>
+      <h1 class="device-guard-title">Unsupported Screen Size</h1>
+      <p class="device-guard-text">
+        The Admin Dashboard works only on <strong>Desktop</strong> and <strong>Tablet</strong> screens (minimum width <code>768px</code>). Please switch to a Desktop or Tablet device to continue.
+      </p>
+    </div>
+  </div>
+
+  <!-- Ambient background elements for subtle frosted glass refraction -->
+  <div class="ambient-glow glow-gold" aria-hidden="true"></div>
+  <div class="ambient-glow glow-terracotta" aria-hidden="true"></div>
+  <div class="ambient-glow glow-green" aria-hidden="true"></div>
+
+  <div class="admin-layout">
+    <!-- Left Floating Glass Sidebar (Single Unified Card) -->
+    <aside class="admin-sidebar glass-card-dash" id="adminSidebar">
+      <!-- Brand Logo Header -->
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand" title="Admin Dashboard" style="text-decoration:none; font-weight:800; font-size:1.1rem; color:var(--text-main);">
+          <span>Exam Admin</span>
+        </a>
+      </div>
+
+      <!-- Navigation Menu with Icons -->
+      <nav class="sidebar-menu" aria-label="Admin Navigation">
+        <button type="button" class="nav-link" data-tab="Overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M7 13a5 5 0 0 1 10 0"></path>
+            <line x1="12" y1="13" x2="12" y2="10"></line>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span class="nav-text">Overview</span>
+        </button>
+
+        <!-- Requested "Data" Menu Item with Submenu (including "0candidate") -->
+        <div class="nav-item-group open" id="dataNavGroup">
+          <button type="button" class="nav-link active" data-tab="Data" id="dataNavBtn">
+            <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+            <span class="nav-text">Data</span>
+            <svg class="submenu-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="sidebar-submenu" id="dataSubmenu">
+            <button type="button" class="submenu-link active" data-subpage="programs" id="submenuAllPrograms">
+              <span class="submenu-bullet"></span>
+              <span>All Programs</span>
+            </button>
+            <button type="button" class="submenu-link" data-subpage="candidates" id="submenuCandidates">
+              <span class="submenu-bullet"></span>
+              <span>Candidates</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-link" data-tab="Question" id="questionNavBtn">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+          </svg>
+          <span class="nav-text">Question</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="Valuation" id="valuationNavBtn">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span class="nav-text">Valuation</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="Settings" id="settingsNavBtn">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+          <span class="nav-text">Settings</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="Roles" id="rolesNavBtn">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <circle cx="12" cy="11" r="2"></circle>
+          </svg>
+          <span class="nav-text">Roles</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="Result" id="resultNavBtn">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span class="nav-text">Result</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer User Profile & Logout -->
+      <div class="sidebar-footer">
+        <div class="admin-profile-pill">
+          <div class="admin-avatar">Z</div>
+          <div class="admin-meta">
+            <span class="admin-name" id="userName">Zuhail</span>
+            <span class="admin-role">Admin Portal</span>
+          </div>
+        </div>
+
+        <button type="button" class="logout-btn" id="logoutBtn" title="Log out from admin session">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <!-- Breadcrumb Bar -->
+      <div class="breadcrumb-container">
+        <div class="breadcrumb-pill">
+          <svg class="home-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="crumb-separator">&gt;</span>
+          <span class="crumb-parent" id="breadcrumbParent">Data</span>
+          <span class="crumb-separator" id="breadcrumbParentSep">&gt;</span>
+          <span class="crumb-active" id="breadcrumbLabel">All Programs</span>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 0: WEBSITE OVERVIEW VIEW
+           =================================================================== -->
+      <div class="data-subpage-view" id="overviewView" style="display: none;">
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Website Overview</h1>
+            <p class="panel-desc">Live summary of programs, candidates, exam papers, schedules, and valuation progress</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="add-btn" id="overviewRefreshBtn" style="background: #ffffff; color: var(--text-main); border: 1px solid var(--border-color);">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Top KPI Metrics Grid -->
+        <div class="overview-kpi-grid">
+          <div class="overview-kpi-card glass-card-dash">
+            <div class="ov-kpi-icon ov-icon-programs">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <span class="ov-kpi-label">Total Programs</span>
+              <div class="ov-kpi-value" id="ovTotalPrograms">0</div>
+              <span class="ov-kpi-sub" id="ovProgramsSub">Created in portal</span>
+            </div>
+          </div>
+
+          <div class="overview-kpi-card glass-card-dash">
+            <div class="ov-kpi-icon ov-icon-candidates">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <span class="ov-kpi-label">Registered Candidates</span>
+              <div class="ov-kpi-value" id="ovTotalCandidates">0</div>
+              <span class="ov-kpi-sub" id="ovCandidatesSub">Active chest IDs</span>
+            </div>
+          </div>
+
+          <div class="overview-kpi-card glass-card-dash">
+            <div class="ov-kpi-icon ov-icon-exams">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="12" y1="3" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <span class="ov-kpi-label">Exam Papers Set</span>
+              <div class="ov-kpi-value" id="ovExamsSet">0</div>
+              <span class="ov-kpi-sub" id="ovTotalQuestionsSub">0 total questions</span>
+            </div>
+          </div>
+
+          <div class="overview-kpi-card glass-card-dash">
+            <div class="ov-kpi-icon ov-icon-valuation">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <span class="ov-kpi-label">Exam Submissions</span>
+              <div class="ov-kpi-value" id="ovTotalSubmissions">0</div>
+              <span class="ov-kpi-sub" id="ovValuationSub">0 valuated • 0 pending</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Portal Shortcuts -->
+        <div class="overview-quick-bar glass-card-dash">
+          <span class="ov-quick-title">Quick Navigation:</span>
+          <div class="ov-quick-actions">
+            <button type="button" class="ov-quick-btn" data-ov-nav="programs">All Programs</button>
+            <button type="button" class="ov-quick-btn" data-ov-nav="candidates">Candidates</button>
+            <button type="button" class="ov-quick-btn" data-ov-nav="Question">Question Builder</button>
+            <button type="button" class="ov-quick-btn" data-ov-nav="Valuation">Valuation</button>
+            <button type="button" class="ov-quick-btn" data-ov-nav="Settings">Timer Settings</button>
+          </div>
+        </div>
+
+        <!-- Two-Column Details Grid -->
+        <div class="overview-panels-grid">
+          <section class="glass-card-dash overview-panel-card">
+            <div class="ov-panel-header">
+              <div>
+                <h2 class="ov-panel-title">Programs &amp; Exam Status</h2>
+                <p class="ov-panel-sub">Question paper readiness and active schedules</p>
+              </div>
+            </div>
+            <div class="ov-list-container" id="ovProgramsList">
+              <div class="ov-empty-state">Loading programs...</div>
+            </div>
+          </section>
+
+          <section class="glass-card-dash overview-panel-card">
+            <div class="ov-panel-header">
+              <div>
+                <h2 class="ov-panel-title">Recent Exam Submissions</h2>
+                <p class="ov-panel-sub">Latest candidate attempts and valuation status</p>
+              </div>
+            </div>
+            <div class="ov-list-container" id="ovRecentSubmissions">
+              <div class="ov-empty-state">Loading submissions...</div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 1: ALL PROGRAMS VIEW (SEPARATE PAGE)
+           =================================================================== -->
+      <div class="data-subpage-view active" id="programsView">
+        <!-- Section Title & Actions -->
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title" id="panelHeading">All Programs</h1>
+            <p class="panel-desc" id="panelSubtitle">Manage festival programs, categories, and registered candidates</p>
+          </div>
+
+          <div class="panel-actions">
+            <button type="button" class="add-btn" id="addRecordBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add Record</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Glass Data Card Section -->
+        <section class="glass-card-dash data-container">
+          <!-- Search and Filter Bar -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="searchInput" placeholder="Search by program, category, candidate, or ID..." />
+            </div>
+          </div>
+
+          <!-- Clean Data Table -->
+          <div class="table-wrapper">
+            <table class="admin-data-table" id="dataTable">
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Program Name</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody">
+                <tr class="empty-state-row">
+                  <td colspan="3" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text-dim);">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                      </svg>
+                      <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">No records yet</span>
+                      <span style="font-size: 0.8rem;">Click "+ Add Record" above to add your first festival entry</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 2: CANDIDATES VIEW (SEPARATE PAGE)
+           =================================================================== -->
+      <div class="data-subpage-view" id="candidatesView" style="display: none;">
+        <!-- Candidates Header -->
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Candidates</h1>
+            <p class="panel-desc">Register and manage festival students &amp; candidate allocations</p>
+          </div>
+          <div class="panel-actions" style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" class="add-btn" id="openExcelImportBtn" style="background: #16a34a;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+              <span>Excel Import</span>
+            </button>
+            <div class="students-count-badge" id="studentsCountBadge">0 Candidates</div>
+          </div>
+        </header>
+
+        <!-- Candidate Registration Section -->
+        <section class="glass-card-dash students-container" id="studentsSection">
+          <div class="section-card-header">
+            <div class="section-card-title-group">
+              <div class="section-icon-badge">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-card-title">Enter Candidate / Student</h2>
+                <p class="section-card-subtitle">Register festival candidates with name and mobile number</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Candidate Entry Form -->
+          <form class="student-entry-form" id="studentForm" novalidate>
+            <div class="student-form-fields">
+              <!-- 1. Candidate Name -->
+              <div class="form-group student-field-group">
+                <label for="studentName" class="form-section-label">Candidate Name</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input 
+                    type="text" 
+                    id="studentName" 
+                    name="studentName" 
+                    placeholder="e.g. Zuhail Muhammed" 
+                    required 
+                  />
+                </div>
+                <span class="field-error" id="studentNameError"></span>
+              </div>
+
+              <!-- 2. Mobile Number -->
+              <div class="form-group student-field-group">
+                <label for="studentMobileNo" class="form-section-label">Mobile Number</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                  <input 
+                    type="tel" 
+                    id="studentMobileNo" 
+                    name="studentMobileNo" 
+                    placeholder="e.g. +91 9876543210" 
+                  />
+                </div>
+                <span class="field-error" id="studentMobileNoError"></span>
+              </div>
+            </div>
+
+            <!-- Submit Action -->
+            <div class="student-form-bottom">
+              <button type="submit" class="submit-btn student-submit-btn" id="submitStudentBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="20" y1="8" x2="20" y2="14"></line>
+                  <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                <span class="btn-text">Submit Candidate</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Registered Candidates Table -->
+          <div class="students-table-section">
+            <div class="students-table-toolbar">
+              <div class="students-table-title-wrap">
+                <h3 class="students-table-title">Registered Candidates List</h3>
+                <span class="students-table-hint">Live cloud records in Firebase</span>
+              </div>
+              <div class="students-search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="studentSearchInput" placeholder="Filter candidates by name, chest no..." />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-data-table" id="studentsTable">
+                <thead>
+                  <tr>
+                    <th style="width: 130px;">ID</th>
+                    <th>Candidate Name</th>
+                    <th>Mobile No</th>
+                    <th style="min-width: 210px;">Program</th>
+                    <th style="width: 90px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                  <tr class="empty-state-row">
+                    <td colspan="5" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text-dim);">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                          <circle cx="9" cy="7" r="4"></circle>
+                        </svg>
+                        <span style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">No candidates entered yet</span>
+                        <span style="font-size: 0.775rem;">Fill out the form above to add your first candidate record</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 3: QUESTION VIEW (PROGRAMS WITH SET EXAM BUTTON)
+           =================================================================== -->
+      <div class="data-subpage-view" id="questionView" style="display: none;">
+        <!-- Question Page Header -->
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Question</h1>
+            <p class="panel-desc">View created festival programs with their category and set exam questions</p>
+          </div>
+          <div class="panel-actions">
+            <div class="students-count-badge" id="questionProgramsCountBadge">0 Programs</div>
+          </div>
+        </header>
+
+        <!-- Question Programs List Card -->
+        <section class="glass-card-dash data-container">
+          <!-- Search and Category Filter Bar -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="questionSearchInput" placeholder="Search created program or category..." />
+            </div>
+          </div>
+
+          <!-- Created Programs Table with Program Name, Category, and Set Exam Button -->
+          <div class="table-wrapper">
+            <table class="admin-data-table" id="questionProgramsTable">
+              <thead>
+                <tr>
+                  <th>Program Name</th>
+                  <th style="text-align: right; padding-right: 24px;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="questionTableBody">
+                <tr class="empty-state-row">
+                  <td colspan="2" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text-dim);">
+                        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="12" y1="3" x2="12" y2="21"></line>
+                      </svg>
+                      <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">No programs created yet</span>
+                      <span style="font-size: 0.8rem;">Create a program in "Data &gt; All Programs" to see it here and set its exam</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 4: FULL-PAGE EXAM BUILDER (GOOGLE FORMS STYLE)
+           =================================================================== -->
+      <div class="data-subpage-view" id="setExamPageView" style="display: none;">
+        <!-- Top Sticky Exam Builder Action Bar -->
+        <header class="exam-builder-topbar glass-card-dash">
+          <div class="builder-topbar-left">
+            <button type="button" class="exam-back-btn" id="examBuilderBackBtn" title="Back to Question Programs">
+              <i class="hgi hgi-stroke hgi-rounded hgi-corner-up-left"></i>
+              <span>Back</span>
+            </button>
+            <div class="builder-topbar-divider"></div>
+            <div class="builder-program-meta">
+              <div class="builder-title-row">
+                <h1 class="builder-program-title" id="examModalProgramName">Program Name</h1>
+              </div>
+              <span class="builder-subtitle">Google Forms-style Unlimited Question Builder</span>
+            </div>
+          </div>
+
+          <div class="builder-topbar-right">
+            <div class="builder-stats-pill">
+              <span id="examBuilderQuestionCount">1 Question</span>
+              <span class="dot-sep">•</span>
+              <span id="examBuilderTotalMarks">1 Pt</span>
+            </div>
+
+            <button type="button" class="builder-add-top-btn builder-section-top-btn" id="addExamSectionTopBtn" title="Add a read-only Section / Reading Passage (like Google Forms)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="6" rx="1.5"></rect>
+                <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+              </svg>
+              <span>Add Section</span>
+            </button>
+
+            <button type="button" class="builder-add-top-btn" id="addExamQuestionTopBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add Question</span>
+            </button>
+
+            <button type="button" class="submit-btn builder-save-btn" id="saveExamBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span class="btn-text">Save Exam</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Google Forms-Style Builder Canvas -->
+        <form id="setExamForm" class="gform-builder-canvas" novalidate>
+          <!-- Form Header Card (Instructions & Duration) -->
+          <section class="gform-header-card glass-card-dash">
+            <div class="gform-card-accent"></div>
+            <div class="gform-header-body">
+              <div class="gform-header-grid" style="grid-template-columns: 1fr;">
+                <div class="form-group">
+                  <label for="examFormDescriptionInput" class="form-section-label">Exam Instructions / Description</label>
+                  <input
+                    type="text"
+                    id="examFormDescriptionInput"
+                    class="gform-desc-input"
+                    placeholder="Enter general instructions for candidates (e.g. Answer all questions carefully)..."
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dynamic Unlimited Questions Container -->
+          <div class="gform-questions-list" id="examQuestionsList"></div>
+
+          <!-- Quick Add Question Toolbar (Bottom Floating/Dock) -->
+          <div class="gform-add-toolbar glass-card-dash">
+            <div class="gform-main-add-group">
+              <button type="button" class="add-program-btn gform-main-add-btn" id="addExamQuestionBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>+ Add New Question</span>
+              </button>
+
+              <button type="button" class="add-program-btn gform-section-add-btn" id="addExamSectionBtn" title="Add a Google Forms-style reading section with no question">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="6" rx="1.5"></rect>
+                  <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+                </svg>
+                <span>+ Add Section (Read Only)</span>
+              </button>
+            </div>
+
+            <div class="quick-type-chips">
+              <span class="quick-type-label">Quick Add:</span>
+              <button type="button" class="quick-type-btn" data-qtype="mcq">Multiple choice</button>
+              <button type="button" class="quick-type-btn" data-qtype="checkbox">Multi-select</button>
+              <button type="button" class="quick-type-btn" data-qtype="true_false">True or false</button>
+              <button type="button" class="quick-type-btn" data-qtype="drag_drop">Drag and drop</button>
+              <button type="button" class="quick-type-btn" data-qtype="dropdown">Dropdown</button>
+              <button type="button" class="quick-type-btn" data-qtype="categorize">Categorize</button>
+              <button type="button" class="quick-type-btn" data-qtype="reorder">Reorder</button>
+              <button type="button" class="quick-type-btn" data-qtype="match">Match</button>
+              <button type="button" class="quick-type-btn" data-qtype="match_grid">Match Table Grid</button>
+              <button type="button" class="quick-type-btn" data-qtype="labeling">Labeling</button>
+              <button type="button" class="quick-type-btn" data-qtype="hotspot">Hotspot</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 5: VALUATION VIEW (STUDENTS SUBMITTED EXAMS & PROGRAM VALUATION)
+           =================================================================== -->
+      <div class="data-subpage-view" id="valuationView" style="display: none;">
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Valuation</h1>
+            <p class="panel-desc">Review students' submitted exams and perform valuation for each program</p>
+          </div>
+          <div class="panel-actions valuation-summary-pills">
+            <div class="students-count-badge" id="valuationSubmissionsBadge">0 Submissions</div>
+            <div class="students-count-badge valuated-count-pill" id="valuationCompletedBadge">0 Valuated</div>
+          </div>
+        </header>
+
+        <section class="glass-card-dash data-container">
+          <!-- Valuation Toolbar: Search, Program Filter Dropdown, & Category Filter Chips -->
+          <div class="table-toolbar valuation-toolbar">
+            <div class="valuation-search-group">
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="valuationSearchInput" placeholder="Search by candidate, chest no, or program..." />
+              </div>
+
+              <select id="valuationProgramSelect" class="valuation-prog-select" title="Filter by Program" style="display: none;">
+                <option value="all">All Programs</option>
+              </select>
+            </div>
+
+            <div class="filter-actions" id="valuationFilterActions">
+              <button type="button" class="filter-btn valuation-filter-btn active" data-vfilter="all">All</button>
+              <button type="button" class="filter-btn valuation-filter-btn" data-vfilter="submitted">Submitted Only</button>
+              <button type="button" class="filter-btn valuation-filter-btn" data-vfilter="pending">Pending Valuation</button>
+              <button type="button" class="filter-btn valuation-filter-btn" data-vfilter="valuated">Valuated</button>
+            </div>
+          </div>
+
+          <!-- Created Programs Tabs (Click each program to view its students) -->
+          <div class="valuation-program-tabs" id="valuationProgramTabs"></div>
+
+          <!-- Sort Mode Radios (Shown when a specific program is selected) -->
+          <div class="valuation-sort-bar" id="valuationSortBar" style="display: none;">
+            <span class="val-sort-label">Sort Candidates:</span>
+            <label class="val-sort-radio-chip">
+              <input type="radio" name="valuationSortMode" value="score" checked />
+              <span>Score Based (%)</span>
+            </label>
+            <label class="val-sort-radio-chip">
+              <input type="radio" name="valuationSortMode" value="time" />
+              <span>Time Based (%)</span>
+            </label>
+          </div>
+
+          <!-- Submitted Exams Table -->
+          <div class="table-wrapper">
+            <table class="admin-data-table" id="valuationTable">
+              <thead>
+                <tr>
+                  <th>Candidate &amp; Chest No</th>
+                  <th>Program Name</th>
+                  <th>Exam Status</th>
+                  <th>Marks / Valuation</th>
+                  <th style="text-align: right; padding-right: 24px;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="valuationTableBody">
+                <tr class="empty-state-row">
+                  <td colspan="5" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text-dim);">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                      </svg>
+                      <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">No submitted student exams yet</span>
+                      <span style="font-size: 0.8rem;">Once students submit or complete their program exams, they appear here for valuation</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 6: FULL-PAGE VALUATION SHEET (TAKE VALUATION FOR CANDIDATE EXAM)
+           =================================================================== -->
+      <div class="data-subpage-view" id="valuationSheetView" style="display: none;">
+        <header class="exam-builder-topbar glass-card-dash">
+          <div class="builder-topbar-left">
+            <button type="button" class="exam-back-btn" id="valuationSheetBackBtn" title="Back to Valuation List">
+              <i class="hgi hgi-stroke hgi-rounded hgi-corner-up-left"></i>
+              <span>Back</span>
+            </button>
+            <div class="builder-topbar-divider"></div>
+            <div class="builder-program-meta">
+              <div class="builder-title-row">
+                <h1 class="builder-program-title" id="valSheetCandidateName">Candidate Name (#A10)</h1>
+                <span class="category-tag" id="valSheetCategory">Category</span>
+              </div>
+              <span class="builder-subtitle" id="valSheetProgramSubtitle">Program Valuation Sheet</span>
+            </div>
+          </div>
+
+          <div class="builder-topbar-right">
+            <div class="valuation-live-score-pill">
+              <span class="score-pill-label">Total Score:</span>
+              <strong id="valSheetLiveTotal">0 / 0 Pts</strong>
+            </div>
+
+            <button type="button" class="builder-add-top-btn" id="autoGradeObjectiveBtn" title="Auto-grade objective answers from answer keys">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Auto-Check Objective</span>
+            </button>
+
+            <button type="button" class="submit-btn builder-save-btn" id="saveValuationBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span class="btn-text">Save Valuation</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+
+        <form id="valuationSheetForm" class="gform-builder-canvas" novalidate>
+          <!-- Overall Valuation Summary & Examiner Remarks Card -->
+          <section class="gform-header-card glass-card-dash">
+            <div class="gform-card-accent"></div>
+            <div class="gform-header-body">
+              <div class="valuation-overview-grid">
+                <div class="form-group">
+                  <label for="valSheetOverallRemarks" class="form-section-label">Examiner Remarks / Feedback (Optional)</label>
+                  <input
+                    type="text"
+                    id="valSheetOverallRemarks"
+                    class="gform-desc-input"
+                    placeholder="Add overall valuation note or feedback for this student's exam..."
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="valSheetManualTotalInput" class="form-section-label">Final Awarded Marks</label>
+                  <div class="val-total-input-box">
+                    <input
+                      type="number"
+                      id="valSheetManualTotalInput"
+                      step="0.5"
+                      min="0"
+                      class="val-final-score-input"
+                      placeholder="0"
+                    />
+                    <span class="val-max-denom" id="valSheetMaxDenom">/ 10 Pts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Candidate Questions & Answers Valuation Cards -->
+          <div class="gform-questions-list" id="valuationQuestionsContainer"></div>
+        </form>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 7: SETTINGS VIEW (FROM & TO TIMER + MULTI-PROGRAM SELECTOR)
+           =================================================================== -->
+      <div class="data-subpage-view" id="settingsView" style="display: none;">
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Settings</h1>
+            <p class="panel-desc">Configure exam From &amp; To timer schedules for multiple festival programs</p>
+          </div>
+          <div class="panel-actions">
+            <div class="students-count-badge" id="scheduledProgramsCountBadge">0 Scheduled</div>
+          </div>
+        </header>
+
+        <section class="glass-card-dash students-container" id="settingsScheduleSection">
+          <div class="section-card-header">
+            <div class="section-card-title-group">
+              <div class="section-icon-badge">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-card-title">Set Exam Timer Schedule</h2>
+                <p class="section-card-subtitle">Set From &amp; To timer window and search &amp; select multiple programs</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Timer Form: 1. From & To Timer, 2. Search & Select Multiple Programs -->
+          <form class="student-entry-form" id="settingsTimerForm" novalidate>
+            <div class="settings-timer-grid">
+              <!-- From Date & Time -->
+              <div class="form-group">
+                <label for="scheduleFromTime" class="form-section-label">From Date &amp; Time (Start)</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <input type="datetime-local" id="scheduleFromTime" name="scheduleFromTime" required />
+                </div>
+                <span class="field-error" id="scheduleFromTimeError"></span>
+              </div>
+
+              <!-- To Date & Time -->
+              <div class="form-group">
+                <label for="scheduleToTime" class="form-section-label">To Date &amp; Time (End)</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <input type="datetime-local" id="scheduleToTime" name="scheduleToTime" required />
+                </div>
+                <span class="field-error" id="scheduleToTimeError"></span>
+              </div>
+
+              <!-- Computed Duration Preview -->
+              <div class="form-group">
+                <label class="form-section-label">Calculated Exam Window</label>
+                <div class="timer-duration-preview" id="scheduleDurationPreview">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span id="scheduleDurationText">Select From &amp; To date &amp; time</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search & Select Program (Multiple) -->
+            <div class="program-students-box settings-program-selector-box">
+              <div class="students-box-header">
+                <div>
+                  <span class="students-box-label">Search &amp; Select Programs (Multiple):</span>
+                  <span class="students-box-hint">Search created programs and select one or more to apply this timer</span>
+                </div>
+                <div class="settings-selector-quick-btns">
+                  <button type="button" class="quick-select-prog-btn" id="selectAllProgramsScheduleBtn">Select All Programs</button>
+                  <button type="button" class="quick-select-prog-btn clear-btn" id="clearSelectedProgramsScheduleBtn">Clear</button>
+                </div>
+              </div>
+
+              <!-- Selected Program Chips -->
+              <div class="selected-students-list" id="selectedScheduleProgramsList"></div>
+
+              <!-- Search Input & Multi-Select Dropdown -->
+              <div class="student-search-control" id="scheduleProgramSearchControl">
+                <div class="input-wrapper student-search-input-wrap">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input
+                    type="text"
+                    id="scheduleProgramSearchInput"
+                    class="student-search-input"
+                    placeholder="Search &amp; select multiple programs by name or category..."
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="student-suggestions-dropdown" id="scheduleProgramDropdown" style="display: none;"></div>
+              </div>
+              <span class="field-error" id="scheduleProgramsError"></span>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="student-form-bottom">
+              <button type="submit" class="submit-btn student-submit-btn" id="saveScheduleTimerBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="btn-text">Save Timer Schedule</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Scheduled Programs List Table -->
+          <div class="students-table-section">
+            <div class="students-table-toolbar">
+              <div class="students-table-title-wrap">
+                <h3 class="students-table-title">Program Timer Schedules</h3>
+                <span class="students-table-hint">Active From &amp; To timers synced across candidate exams</span>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-data-table" id="scheduledProgramsTable">
+                <thead>
+                  <tr>
+                    <th>Program Name</th>
+                    <th>Category</th>
+                    <th>From Timer</th>
+                    <th>To Timer</th>
+                    <th>Duration</th>
+                    <th style="text-align: right; padding-right: 20px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduledProgramsTableBody">
+                  <tr class="empty-state-row">
+                    <td colspan="6" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text-dim);">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">No program timers configured yet</span>
+                        <span style="font-size: 0.775rem;">Use the form above to set From &amp; To timer schedules for one or multiple programs</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 8: ROLES VIEW (ROLE ACCOUNTS & PROGRAM ASSIGNMENT)
+           =================================================================== -->
+      <div class="data-subpage-view" id="rolesView" style="display: none;">
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Roles</h1>
+            <p class="panel-desc">Create role accounts with username, password, and assigned program</p>
+          </div>
+          <div class="panel-actions">
+            <div class="students-count-badge" id="rolesCountBadge">0 Roles</div>
+          </div>
+        </header>
+
+        <section class="glass-card-dash students-container">
+          <div class="section-card-header">
+            <div class="section-card-title-group">
+              <div class="section-icon-badge">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-card-title">Add Role Account</h2>
+                <p class="section-card-subtitle">Enter username, password, and assign a program</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="student-entry-form" id="roleForm" novalidate>
+            <div class="student-form-fields">
+              <div class="form-group student-field-group">
+                <label for="roleUsername" class="form-section-label">Username</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input type="text" id="roleUsername" placeholder="e.g. judge_aqlathon" required />
+                </div>
+                <span class="field-error" id="roleUsernameError"></span>
+              </div>
+
+              <div class="form-group student-field-group">
+                <label for="rolePassword" class="form-section-label">Password</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <input type="text" id="rolePassword" placeholder="Enter password" required />
+                </div>
+                <span class="field-error" id="rolePasswordError"></span>
+              </div>
+
+              <div class="form-group student-field-group full-width">
+                <label for="roleProgramSelect" class="form-section-label">Assign Program</label>
+                <select id="roleProgramSelect" class="student-program-select" style="height: 44px; font-size: 0.9rem;">
+                  <option value="">-- Select Program --</option>
+                </select>
+                <span class="field-error" id="roleProgramError"></span>
+              </div>
+            </div>
+
+            <div class="student-form-bottom">
+              <button type="submit" class="submit-btn student-submit-btn" id="submitRoleBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span class="btn-text">Save Role</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <div class="students-table-section">
+            <div class="students-table-toolbar">
+              <div class="students-table-title-wrap">
+                <h3 class="students-table-title">Saved Roles</h3>
+                <span class="students-table-hint">Role credentials and assigned programs</span>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-data-table" id="rolesTable">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Assigned Program</th>
+                    <th style="width: 100px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rolesTableBody">
+                  <tr class="empty-state-row">
+                    <td colspan="4" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                        <span style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">No roles created yet</span>
+                        <span style="font-size: 0.775rem;">Use the form above to add a role with username, password, and assigned program</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           PAGE 9: RESULT PUBLISH SCHEDULE VIEW
+           =================================================================== -->
+      <div class="data-subpage-view" id="resultScheduleView" style="display: none;">
+        <header class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Result</h1>
+            <p class="panel-desc">Select publish date &amp; time and program — results are only visible after that time</p>
+          </div>
+          <div class="panel-actions">
+            <div class="students-count-badge" id="resultSchedulesCountBadge">0 Scheduled</div>
+          </div>
+        </header>
+
+        <section class="glass-card-dash students-container">
+          <div class="section-card-header">
+            <div class="section-card-title-group">
+              <div class="section-icon-badge">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-card-title">Schedule Result Publish Time</h2>
+                <p class="section-card-subtitle">Choose a program and the date &amp; time when its results unlock</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="student-entry-form" id="resultScheduleForm" novalidate>
+            <div class="student-form-fields">
+              <div class="form-group student-field-group">
+                <label for="resultPublishTime" class="form-section-label">Result Publish Date &amp; Time</label>
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <input type="datetime-local" id="resultPublishTime" required />
+                </div>
+                <span class="field-error" id="resultPublishTimeError"></span>
+              </div>
+
+              <div class="form-group student-field-group">
+                <label for="resultProgramSelect" class="form-section-label">Select Program</label>
+                <select id="resultProgramSelect" class="student-program-select" style="height: 44px; font-size: 0.9rem;">
+                  <option value="">-- Select Program --</option>
+                </select>
+                <span class="field-error" id="resultProgramError"></span>
+              </div>
+            </div>
+
+            <div class="student-form-bottom">
+              <button type="submit" class="submit-btn student-submit-btn" id="submitResultScheduleBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="btn-text">Save Result Schedule</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <div class="students-table-section">
+            <div class="students-table-toolbar">
+              <div class="students-table-title-wrap">
+                <h3 class="students-table-title">Scheduled Program Results</h3>
+                <span class="students-table-hint">Results unlock automatically after the scheduled date &amp; time</span>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-data-table" id="resultSchedulesTable">
+                <thead>
+                  <tr>
+                    <th>Program Name</th>
+                    <th>Publish Date &amp; Time</th>
+                    <th>Status</th>
+                    <th style="width: 90px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="resultSchedulesTableBody">
+                  <tr class="empty-state-row">
+                    <td colspan="4" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                      <span style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">No result schedules set yet</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Popup for Add Record -->
+  <div class="modal-overlay" id="addRecordModal" aria-hidden="true">
+    <div class="modal-card glass-card-dash" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <!-- Modal Header with Back and Close -->
+      <div class="modal-header">
+        <button type="button" class="modal-back-btn" id="modalBackBtn" title="Back to data table">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+        <h2 class="modal-title" id="modalTitle">Add Record</h2>
+        <button type="button" class="modal-close-x" id="modalCloseX" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Add Record Form (Enter Program(s) with Search & Select Students) -->
+      <form class="modal-form" id="addRecordForm" novalidate>
+        <!-- Multi-Program Entering Container -->
+        <div class="programs-entry-wrapper">
+          <div class="programs-entry-header">
+            <label class="form-section-label">Program &amp; Student Allocation</label>
+            <span class="programs-entry-hint">Add multiple programs and search/select students for each</span>
+          </div>
+
+          <div class="programs-list" id="programsList">
+            <!-- Program Block 1 (Dynamic / Reusable) -->
+            <div class="program-entry-card" data-program-index="0">
+              <div class="program-card-top">
+                <div class="program-badge-title">
+                  <span class="program-badge-num">1</span>
+                  <span class="program-badge-label">Program #1</span>
+                </div>
+                <button type="button" class="remove-program-btn" title="Remove this program" style="display: none;">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                  <span>Remove</span>
+                </button>
+              </div>
+
+              <!-- Program Name Input -->
+              <div class="program-field-group">
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                  <input 
+                    type="text" 
+                    class="program-name-input" 
+                    placeholder="Program Name (e.g. Arabic Calligraphy - Thuluth)" 
+                    required 
+                  />
+                </div>
+                <span class="field-error program-name-error"></span>
+              </div>
+
+              <!-- Program Slug Input -->
+              <div class="program-field-group" style="margin-top: 10px;">
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                  </svg>
+                  <input 
+                    type="text" 
+                    class="program-slug-input" 
+                    placeholder="Program Slug (e.g. arabic-calligraphy)" 
+                  />
+                </div>
+              </div>
+
+              <!-- Multiple Theme Color Codes -->
+              <div class="program-field-group" style="margin-top: 10px;">
+                <label class="form-section-label" style="font-size: 0.75rem; margin-bottom: 4px; display: block;">Theme Color Codes (for website decoration)</label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <input type="color" class="program-color-picker" value="#e0684b" title="Pick a color" style="width: 38px; height: 38px; padding: 2px; border: 1px solid rgba(30,36,43,0.16); border-radius: 8px; background: #fff; cursor: pointer; flex-shrink: 0;" />
+                  <button type="button" class="quick-select-prog-btn program-color-add-btn" style="flex-shrink: 0;">+ Add Color</button>
+                  <input type="text" class="program-colors-input" placeholder="e.g. #e0684b, #2b1347, #f59e0b" style="flex: 1; height: 38px; padding: 0 12px; border: 1px solid rgba(30,36,43,0.14); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;" />
+                </div>
+                <div class="program-colors-swatches" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;"></div>
+              </div>
+
+              <!-- Program Title PNG Upload -->
+              <div class="program-field-group" style="margin-top: 10px;">
+                <label class="form-section-label" style="font-size: 0.75rem; margin-bottom: 4px; display: block;">Program Title PNG (used on program pages)</label>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <button type="button" class="quick-select-prog-btn program-title-png-btn">+ Upload Title PNG</button>
+                  <input type="file" accept="image/png,image/*" class="program-title-png-file" style="display: none;" />
+                  <div class="program-title-png-preview" style="display: none; align-items: center; gap: 8px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Another Program Button -->
+          <button type="button" class="add-program-btn" id="addAnotherProgramBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Another Program</span>
+          </button>
+        </div>
+
+        <!-- Modal Submit Actions -->
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="modalCancelBtn">Cancel</button>
+          <button type="submit" class="submit-btn" id="submitRecordBtn">
+            <span class="btn-text">Submit</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Program Question Maker Link Modal -->
+  <div class="modal-overlay" id="shareExamModal" aria-hidden="true">
+    <div class="modal-card share-exam-modal-card glass-card-dash" role="dialog" aria-modal="true" aria-labelledby="shareExamModalTitle">
+      <div class="modal-header">
+        <div class="share-modal-title-group">
+          <div class="section-icon-badge">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="shareExamModalTitle">Share Question Maker Link</h2>
+            <p class="section-card-subtitle" id="shareExamModalSubtitle">Opens only this program's question-making page</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-x" id="shareExamModalCloseX" aria-label="Close share dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="share-modal-body">
+        <div class="share-prog-banner">
+          <strong id="shareModalProgName">Program Name</strong>
+          <span class="category-tag" id="shareModalCategory">Category</span>
+        </div>
+
+        <label class="form-section-label" id="shareExamUrlLabel" for="shareExamUrlInput">Direct Question-Making URL</label>
+        <div class="share-url-copy-row">
+          <input type="text" id="shareExamUrlInput" class="share-url-input" readonly />
+          <button type="button" class="submit-btn share-copy-btn" id="copyShareExamUrlBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyShareBtnText">Copy Link</span>
+          </button>
+        </div>
+        <p class="share-modal-note" id="shareExamModalNote">
+          Anyone with this link can open and edit questions <strong>only for this program</strong> without accessing any other Admin panels.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Upload Questions from JSON Modal -->
+  <div class="modal-overlay" id="bulkUploadQuestionsModal" aria-hidden="true">
+    <div class="modal-card bulk-upload-modal-card glass-card-dash" role="dialog" aria-modal="true" aria-labelledby="bulkUploadModalTitle">
+      <div class="modal-header">
+        <div class="share-modal-title-group">
+          <div class="section-icon-badge">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="bulkUploadModalTitle">Bulk Upload Questions (JSON)</h2>
+            <p class="section-card-subtitle">Select question type and import a <code>.json</code> file or paste JSON from ChatGPT</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-x" id="bulkUploadModalCloseX" aria-label="Close bulk upload dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bulk-upload-modal-body">
+        <div class="bulk-config-grid">
+          <!-- 1. Select Question Type (Single or Multiple Types) -->
+          <div class="form-group">
+            <label class="form-section-label" for="bulkQuestionTypeSelect">1. Question Type Mode</label>
+            <select id="bulkQuestionTypeSelect" class="gform-q-type-select bulk-type-select">
+              <option value="auto" selected>Multiple Question Types (Mixed Exam JSON)</option>
+              <optgroup label="Basic">
+                <option value="mcq">Multiple choice</option>
+                <option value="checkbox">Multi-select</option>
+                <option value="true_false">True or false</option>
+              </optgroup>
+              <optgroup label="Interactive &amp; higher order">
+                <option value="drag_drop">Drag and drop</option>
+                <option value="dropdown">Dropdown</option>
+                <option value="categorize">Categorize</option>
+                <option value="reorder">Reorder</option>
+                <option value="match">Match</option>
+                <option value="match_grid">Match Table Grid</option>
+              </optgroup>
+              <optgroup label="Visual learning">
+                <option value="labeling">Labeling</option>
+                <option value="hotspot">Hotspot</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- 2. Import Mode -->
+          <div class="form-group">
+            <label class="form-section-label" for="bulkImportModeSelect">2. Import Mode</label>
+            <select id="bulkImportModeSelect" class="gform-q-type-select bulk-type-select">
+              <option value="append" selected>Add to Current Questions</option>
+              <option value="replace">Replace All Current Questions</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Multi-Select Question Type Chips (Select Multiple Question Types for Mixed Exam) -->
+        <div class="form-group">
+          <div class="bulk-label-row">
+            <label class="form-section-label">Select Question Types Included (Multi-Select)</label>
+            <button type="button" class="schedule-quick-btn" id="bulkSelectAllTypesBtn">Select All Types</button>
+          </div>
+          <div class="bulk-multi-type-chips" id="bulkMultiTypeChips">
+            <button type="button" class="bulk-type-chip active" data-btype="mcq">✓ Multiple choice</button>
+            <button type="button" class="bulk-type-chip active" data-btype="checkbox">✓ Multi-select</button>
+            <button type="button" class="bulk-type-chip active" data-btype="true_false">✓ True or false</button>
+            <button type="button" class="bulk-type-chip" data-btype="drag_drop">Drag and drop</button>
+            <button type="button" class="bulk-type-chip" data-btype="dropdown">Dropdown</button>
+            <button type="button" class="bulk-type-chip" data-btype="categorize">Categorize</button>
+            <button type="button" class="bulk-type-chip" data-btype="reorder">Reorder</button>
+            <button type="button" class="bulk-type-chip active" data-btype="match">✓ Match</button>
+            <button type="button" class="bulk-type-chip" data-btype="match_grid">Match Table Grid</button>
+            <button type="button" class="bulk-type-chip" data-btype="labeling">Labeling</button>
+            <button type="button" class="bulk-type-chip" data-btype="hotspot">Hotspot</button>
+          </div>
+        </div>
+
+        <!-- 3. Upload JSON File Dropzone -->
+        <div class="form-group">
+          <div class="bulk-label-row">
+            <label class="form-section-label">3. Import <code>.json</code> File</label>
+            <button type="button" class="copy-chatgpt-prompt-btn" id="copyBulkPromptBtn" title="Copy the ChatGPT prompt from json.txt to convert normal text into JSON">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy ChatGPT Prompt (json.txt)</span>
+            </button>
+          </div>
+
+          <div class="bulk-json-dropzone" id="bulkJsonDropzone">
+            <input type="file" id="bulkJsonFileInput" accept=".json,application/json,text/plain" style="display: none;" />
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <div class="bulk-dropzone-text">
+              <strong id="bulkJsonFileNameText">Click to choose a .json file or drag &amp; drop here</strong>
+              <span id="bulkJsonFileSubText">Supports JSON array of questions generated via ChatGPT (see <code>json.txt</code>)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. JSON Content Preview / Direct Paste -->
+        <div class="form-group">
+          <div class="bulk-label-row">
+            <label class="form-section-label" for="bulkJsonTextarea">Or Paste / Preview JSON Content</label>
+            <span class="bulk-preview-badge" id="bulkJsonPreviewBadge">0 Questions Detected</span>
+          </div>
+          <textarea
+            id="bulkJsonTextarea"
+            class="bulk-json-textarea"
+            rows="6"
+            placeholder='[&#10;  {&#10;    "type": "mcq",&#10;    "questionText": "What is the capital of India?",&#10;    "options": ["Mumbai", "New Delhi", "Kolkata", "Chennai"],&#10;    "correctAnswer": "New Delhi",&#10;    "points": 1&#10;  }&#10;]'
+          ></textarea>
+          <span class="field-error" id="bulkJsonError"></span>
+        </div>
+
+        <div class="modal-actions bulk-modal-actions">
+          <button type="button" class="btn-cancel" id="bulkModalCancelBtn">Cancel</button>
+          <button type="button" class="submit-btn" id="confirmBulkImportBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="btn-text">Import Questions</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Toast / Notification -->
+  <div class="toast-notification" id="toastNotice" role="status"></div>
+
+  <!-- Firebase JS SDK v13.1.0 (App, Analytics, Auth with Anonymous Sign-In, Cloud Firestore DB) -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+    import { 
+      getFirestore, 
+      collection, 
+      doc, 
+      setDoc, 
+      getDocs, 
+      deleteDoc, 
+      onSnapshot, 
+      serverTimestamp 
+    } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6RKG_E0KF92rB0qBrBYDYEr6w6R4L74Q",
+      authDomain: "sibaqx.firebaseapp.com",
+      projectId: "sibaqx",
+      storageBucket: "sibaqx.firebasestorage.app",
+      messagingSenderId: "1098463628698",
+      appId: "1:1098463628698:web:557d8098376d9c9b087e23",
+      measurementId: "G-M6TGM154H0"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Global Firebase state for portal data operations
+    window.SibaqFirebase = {
+      app,
+      auth,
+      db,
+      signInAnonymously,
+      onAuthStateChanged,
+      collection,
+      doc,
+      setDoc,
+      getDocs,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      ready: false
+    };
+
+    // Sign in anonymously as requested: Authentication > sign-in method > Anonymous
+    signInAnonymously(auth)
+      .then((userCredential) => {
+        console.log("Firebase Anonymous Sign-In success. UID:", userCredential.user.uid);
+        window.SibaqFirebase.currentUser = userCredential.user;
+        window.SibaqFirebase.ready = true;
+        window.dispatchEvent(new CustomEvent('firebase-auth-ready', { detail: { user: userCredential.user } }));
+      })
+      .catch((error) => {
+        console.warn("Firebase Anonymous Sign-In note:", error);
+        window.SibaqFirebase.ready = true;
+        window.dispatchEvent(new CustomEvent('firebase-auth-ready', { detail: { error } }));
+      });
+  </script>
+
+  <!-- Modal: Excel Import for Candidates -->
+  <div class="modal-overlay" id="excelImportModal" aria-hidden="true">
+    <div class="modal-card glass-card-dash" style="max-width: 860px; width: 95%;" role="dialog" aria-modal="true" aria-labelledby="excelImportModalTitle">
+      <div class="modal-header">
+        <div class="share-modal-title-group">
+          <div class="section-icon-badge" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="excelImportModalTitle">Excel Import — Candidates</h2>
+            <p class="section-card-subtitle">Download template, upload Excel/CSV, view &amp; edit rows, then confirm upload</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-x" id="excelImportCloseX" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-form" style="gap: 18px;">
+        <!-- Step 1 & 2: Two-Column Template & Dropzone Grid -->
+        <div class="excel-import-steps-grid">
+          <div class="excel-step-card">
+            <div class="excel-step-badge">STEP 1</div>
+            <h3 class="excel-step-title">Download Template</h3>
+            <p class="excel-step-desc">Columns: <code>name</code>, <code>number</code>, <code>programSlug</code></p>
+            <button type="button" class="excel-template-btn" id="downloadExcelTemplateBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download .XLSX</span>
+            </button>
+          </div>
+
+          <div class="excel-dropzone-card" id="triggerExcelUploadBtn" role="button" tabindex="0">
+            <div class="excel-drop-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="excel-drop-text">
+              <strong>Upload Excel / CSV File</strong>
+              <span>Click to browse or drag &amp; drop (.xlsx, .xls, .csv)</span>
+            </div>
+            <span class="excel-status-pill" id="excelImportStatusText">No file uploaded yet</span>
+            <input type="file" id="excelImportFileInput" accept=".xlsx,.xls,.csv" style="display: none;" />
+          </div>
+        </div>
+
+        <!-- Step 3: View & Edit Preview Table -->
+        <div class="table-wrapper" style="max-height: 340px; overflow-y: auto; border: 1px solid rgba(30, 36, 43, 0.1); border-radius: 12px;">
+          <table class="admin-data-table" id="excelPreviewTable">
+            <thead>
+              <tr>
+                <th style="width: 110px;">Auto ID</th>
+                <th>Name</th>
+                <th>Number (Mobile)</th>
+                <th>Program Slug</th>
+                <th style="width: 55px;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="excelPreviewTableBody">
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 0.85rem;">
+                  Upload an Excel/CSV file (or click "+ Add Row") to preview and edit candidates before importing.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" class="quick-select-prog-btn" id="excelAddManualRowBtn">+ Add Row</button>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-cancel" id="excelImportCancelBtn">Cancel</button>
+            <button type="button" class="submit-btn" id="confirmExcelImportBtn" style="background: #16a34a;">
+              <span class="btn-text">Upload &amp; Save Candidates</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

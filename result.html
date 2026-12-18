@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Program Results — Selected Candidates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-1: #e0684b;
+      --accent-2: #f59e0b;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(224, 104, 75, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(245, 158, 11, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+        #f8fafc;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Frosted Topbar */
+    .res-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .res-topbar-inner {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .res-nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .res-nav-logo {
+      max-height: 34px;
+      max-width: 110px;
+      object-fit: contain;
+      display: none;
+    }
+
+    .res-nav-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .res-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #ffffff;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: all 0.18s ease;
+    }
+
+    .res-back-btn:hover {
+      border-color: var(--accent-1);
+      color: var(--accent-1);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Main Container */
+    .res-main {
+      max-width: 1400px;
+      width: 100%;
+      margin: 34px auto 64px;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Celebratory Hero Banner */
+    .res-hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 32px 34px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .res-hero-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    }
+
+    .res-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .res-hero-png-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      flex-shrink: 0;
+    }
+
+    .res-hero-png {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .res-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(224, 104, 75, 0.1);
+      color: var(--accent-1);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .res-program-title {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .res-program-sub {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .res-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+
+    /* Candidate Cards Grid */
+    .res-list-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+    }
+
+    .res-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .res-list-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .res-cards-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .res-cand-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 22px 18px 20px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeSlideUp 0.35s ease both;
+    }
+
+    .res-cand-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(22, 163, 74, 0.4);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+    }
+
+    .res-card-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .res-rank-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(224, 104, 75, 0.1);
+      color: var(--accent-1);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .res-cand-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(224, 104, 75, 0.26);
+    }
+
+    .res-cand-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .res-cand-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .res-cand-id-tag {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .res-selected-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.25);
+      color: #15803d;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .res-empty-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .res-empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .res-hero-card {
+        padding: 24px 20px;
+      }
+      .res-cand-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="res-topbar" id="resultTopbar">
+    <div class="res-topbar-inner">
+      <div class="res-nav-brand">
+        <img id="resultNavLogo" class="res-nav-logo" alt="" />
+        <strong class="res-nav-title" id="resultNavTitle">Program Results</strong>
+      </div>
+      <a href="dashboard.html" class="res-back-btn">&larr; Back to Portal</a>
+    </div>
+  </header>
+
+  <main class="res-main">
+    <section class="res-hero-card" id="resultHeroCard">
+      <div class="res-hero-accent-bar" id="resultHeroAccentBar"></div>
+      <div class="res-hero-left">
+        <div class="res-hero-png-wrap" id="resultHeroPngWrap">
+          <img id="resultTitlePng" class="res-hero-png" alt="" />
+        </div>
+        <div>
+          <span class="res-kicker" id="resultKicker">OFFICIAL SELECTION RESULT</span>
+          <h1 class="res-program-title" id="resultProgramHeading">Program Result</h1>
+          <p class="res-program-sub">Verified list of selected candidates</p>
+        </div>
+      </div>
+      <div class="res-count-pill" id="resultSelectedCountPill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="resultCountText">0 Selected</span>
+      </div>
+    </section>
+
+    <section class="res-list-card">
+      <div class="res-list-header">
+        <h2 class="res-list-heading">Selected Candidates</h2>
+      </div>
+      <div class="res-cards-stack" id="resultCandidatesBody">
+        <div class="res-empty-box">
+          <span>Loading selected candidates...</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Firebase JS SDK v13.1.0 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6RKG_E0KF92rB0qBrBYDYEr6w6R4L74Q",
+      authDomain: "sibaqx.firebaseapp.com",
+      projectId: "sibaqx",
+      storageBucket: "sibaqx.firebasestorage.app",
+      messagingSenderId: "1098463628698",
+      appId: "1:1098463628698:web:557d8098376d9c9b087e23",
+      measurementId: "G-M6TGM154H0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.SibaqFirebase = { app, auth, db, signInAnonymously, collection, getDocs };
+    signInAnonymously(auth).catch(() => {});
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const DB_NAME = 'SibaqRecordsDB';
+      const DB_VERSION = 2;
+      const STORE_NAME = 'records';
+
+      const params = new URLSearchParams(window.location.search);
+      const reqProg = (params.get('program') || '').trim().toLowerCase();
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getLocalRecords() {
+        return new Promise((resolve) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            try {
+              const db = e.target.result;
+              const tx = db.transaction(STORE_NAME, 'readonly');
+              const getAllReq = tx.objectStore(STORE_NAME).getAll();
+              getAllReq.onsuccess = () => resolve(getAllReq.result || []);
+              getAllReq.onerror = () => resolve([]);
+            } catch (err) {
+              resolve([]);
+            }
+          };
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      async function loadResults() {
+        const recordsMap = new Map();
+        const localRecs = await getLocalRecords();
+        localRecs.forEach((r) => {
+          if (r && r.id) recordsMap.set(String(r.id), r);
+        });
+
+        if (window.SibaqFirebase?.db && window.SibaqFirebase?.collection && window.SibaqFirebase?.getDocs) {
+          try {
+            const { db, collection, getDocs } = window.SibaqFirebase;
+            const snap = await getDocs(collection(db, STORE_NAME));
+            snap.forEach((d) => {
+              const data = d.data();
+              const rId = String(data.id || d.id);
+              recordsMap.set(rId, { ...data, id: rId });
+            });
+          } catch (e) {}
+        }
+
+        const allRecords = Array.from(recordsMap.values());
+        const matchingRecords = allRecords.filter((r) => {
+          if (!reqProg) return Boolean(r.programName);
+          return (
+            String(r.slug || '').trim().toLowerCase() === reqProg ||
+            String(r.id || '').trim().toLowerCase() === reqProg ||
+            String(r.programName || '').trim().toLowerCase() === reqProg
+          );
+        });
+
+        const programName = matchingRecords[0]?.programName || params.get('program') || 'Program Result';
+        const titlePngUrl = matchingRecords.find((r) => r.titlePngUrl)?.titlePngUrl || '';
+        const themeColors = matchingRecords.find((r) => Array.isArray(r.themeColors) && r.themeColors.length > 0)?.themeColors || [];
+
+        let publishTime = matchingRecords.find((r) => r.resultPublishTime)?.resultPublishTime || '';
+        if (!publishTime) {
+          try {
+            const schedMap = JSON.parse(localStorage.getItem('sibaq_result_schedules') || '{}');
+            const foundSched = Object.values(schedMap).find(
+              (s) => s && String(s.programName || '').trim().toLowerCase() === programName.toLowerCase()
+            );
+            if (foundSched && foundSched.publishTime) publishTime = foundSched.publishTime;
+          } catch (e) {}
+        }
+
+        document.title = `${programName} — Selected Candidates`;
+        const navTitle = document.getElementById('resultNavTitle');
+        const navLogo = document.getElementById('resultNavLogo');
+        const progHeading = document.getElementById('resultProgramHeading');
+        const titlePngEl = document.getElementById('resultTitlePng');
+        const pngWrap = document.getElementById('resultHeroPngWrap');
+        const accentBar = document.getElementById('resultHeroAccentBar');
+        const topbar = document.getElementById('resultTopbar');
+        const countPill = document.getElementById('resultSelectedCountPill');
+        const countText = document.getElementById('resultCountText');
+        const listContainer = document.getElementById('resultCandidatesBody');
+
+        if (navTitle) navTitle.textContent = programName;
+        if (progHeading) progHeading.textContent = programName;
+        if (titlePngUrl) {
+          if (titlePngEl && pngWrap) {
+            titlePngEl.src = titlePngUrl;
+            titlePngEl.alt = programName;
+            pngWrap.style.display = 'flex';
+          }
+          if (navLogo) {
+            navLogo.src = titlePngUrl;
+            navLogo.alt = programName;
+            navLogo.style.display = 'block';
+          }
+          let fav = document.querySelector('link[rel="icon"]');
+          if (!fav) {
+            fav = document.createElement('link');
+            fav.rel = 'icon';
+            document.head.appendChild(fav);
+          }
+          fav.href = titlePngUrl;
+        }
+
+        if (themeColors.length > 0) {
+          const c1 = themeColors[0];
+          const c2 = themeColors[1] || c1;
+          document.documentElement.style.setProperty('--accent-1', c1);
+          document.documentElement.style.setProperty('--accent-2', c2);
+          document.body.style.background = `
+            radial-gradient(circle at 12% 15%, ${c1}24, transparent 42%),
+            radial-gradient(circle at 88% 20%, ${c2}24, transparent 40%),
+            radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+            #f8fafc
+          `;
+          if (accentBar) accentBar.style.background = `linear-gradient(90deg, ${themeColors.join(', ')})`;
+          if (topbar) topbar.style.borderBottom = `2px solid ${c1}40`;
+        }
+
+        if (!publishTime) {
+          if (countPill) {
+            countPill.style.background = 'linear-gradient(135deg, #64748b 0%, #475569 100%)';
+            countPill.style.boxShadow = '0 8px 20px rgba(100, 116, 139, 0.25)';
+          }
+          if (countText) countText.textContent = 'Not Ready';
+          if (listContainer) {
+            listContainer.innerHTML = `
+              <div class="res-empty-box">
+                <div class="res-empty-icon" style="background: rgba(100,116,139,0.12); color: #475569;">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </div>
+                <strong style="font-size:1.1rem; color:var(--text-main);">Result Not Ready</strong>
+                <span>The result publish schedule for <strong>${escapeHtml(programName)}</strong> has not been set yet.</span>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        if (publishTime) {
+          const pubMs = new Date(publishTime).getTime();
+          if (!isNaN(pubMs) && Date.now() < pubMs) {
+            const formattedPub = new Date(publishTime).toLocaleString([], {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+            if (countPill) {
+              countPill.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+              countPill.style.boxShadow = '0 8px 20px rgba(245, 158, 11, 0.28)';
+            }
+            if (countText) countText.textContent = 'Scheduled';
+            if (listContainer) {
+              listContainer.innerHTML = `
+                <div class="res-empty-box">
+                  <div class="res-empty-icon" style="background: rgba(245,158,11,0.12); color: #d97706;">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </div>
+                  <strong style="font-size:1.1rem; color:var(--text-main);">Results Not Published Yet</strong>
+                  <span>Results for <strong>${escapeHtml(programName)}</strong> will unlock on <strong>${escapeHtml(formattedPub)}</strong>.</span>
+                </div>
+              `;
+            }
+            return;
+          }
+        }
+
+        const selectedCandidates = matchingRecords.filter(
+          (r) => String(r.selectionStatus || '').toLowerCase() === 'selected'
+        );
+
+        if (countText) {
+          countText.textContent = `${selectedCandidates.length} Selected`;
+        }
+
+        if (!listContainer) return;
+        if (selectedCandidates.length === 0) {
+          listContainer.innerHTML = `
+            <div class="res-empty-box">
+              <div class="res-empty-icon">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+              </div>
+              <strong style="font-size:1.05rem; color:var(--text-main);">No Selected Candidates Yet</strong>
+              <span>Selection results for <strong>${escapeHtml(programName)}</strong> have not been finalized yet.</span>
+            </div>
+          `;
+          return;
+        }
+
+        listContainer.innerHTML = selectedCandidates
+          .map((rec, idx) => {
+            const cleanName = String(rec.candidate || 'Candidate').replace(/\s*\(#[^)]+\)\s*$/, '').trim();
+            const candId = rec.chestNo || rec.id || '—';
+            const initial = cleanName.charAt(0).toUpperCase() || 'C';
+            return `
+              <div class="res-cand-card" style="animation-delay: ${idx * 60}ms;">
+                <div class="res-card-top-row">
+                  <div class="res-rank-badge">${String(idx + 1).padStart(2, '0')}</div>
+                  <span class="res-selected-badge">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Selected</span>
+                  </span>
+                </div>
+                <div class="res-cand-avatar">${escapeHtml(initial)}</div>
+                <div class="res-cand-info">
+                  <span class="res-cand-name">${escapeHtml(cleanName)}</span>
+                  <span class="res-cand-id-tag">#${escapeHtml(candId)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      setTimeout(loadResults, 250);
+    });
+  </script>
+</body>
+</html>
