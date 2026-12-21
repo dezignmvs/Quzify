@@ -2451,8 +2451,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (existingOptImg) refreshOptImgPreview(existingOptImg);
 
-        if (optImgBtn && optFileInput) {
-          optImgBtn.addEventListener('click', () => optFileInput.click());
+        if (optImgBtn) {
+          optImgBtn.addEventListener('click', () => {
+            if (typeof openImageUploadPopup === 'function') {
+              openImageUploadPopup((url) => {
+                refreshOptImgPreview(url);
+              });
+            } else if (optFileInput) {
+              optFileInput.click();
+            }
+          });
+        }
+        if (optFileInput) {
           optFileInput.addEventListener('change', async () => {
             const file = optFileInput.files && optFileInput.files[0];
             if (!file) return;
@@ -7543,6 +7553,138 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
       }
     });
   }
+
+  // ==========================================================================
+  // Reusable Image Upload Popup (Drag & Drop, Browse, Copy & Paste)
+  // ==========================================================================
+  const imageUploadPopupModal = document.getElementById('imageUploadPopupModal');
+  const imgPopupCloseX = document.getElementById('imgPopupCloseX');
+  const imgPopupDropzone = document.getElementById('imgPopupDropzone');
+  const imgPopupBrowseBtn = document.getElementById('imgPopupBrowseBtn');
+  const imgPopupFileInput = document.getElementById('imgPopupFileInput');
+  const imgPopupStatusText = document.getElementById('imgPopupStatusText');
+  const imgPopupUrlInput = document.getElementById('imgPopupUrlInput');
+  const imgPopupUseUrlBtn = document.getElementById('imgPopupUseUrlBtn');
+
+  let activeImagePopupCallback = null;
+
+  function closeImageUploadPopup() {
+    if (!imageUploadPopupModal) return;
+    imageUploadPopupModal.classList.remove('open');
+    imageUploadPopupModal.setAttribute('aria-hidden', 'true');
+    activeImagePopupCallback = null;
+  }
+
+  function openImageUploadPopup(onImageReady) {
+    if (!imageUploadPopupModal) return;
+    activeImagePopupCallback = onImageReady;
+    if (imgPopupStatusText) imgPopupStatusText.textContent = 'Drag & drop an image here';
+    if (imgPopupUrlInput) imgPopupUrlInput.value = '';
+    if (imgPopupBrowseBtn) imgPopupBrowseBtn.disabled = false;
+    imageUploadPopupModal.classList.add('open');
+    imageUploadPopupModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => imgPopupDropzone?.focus(), 60);
+  }
+
+  async function processPopupImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      showToast('Please provide a valid image file');
+      return;
+    }
+    if (imgPopupStatusText) imgPopupStatusText.textContent = 'Uploading image to Cloudinary...';
+    if (imgPopupBrowseBtn) imgPopupBrowseBtn.disabled = true;
+    try {
+      const uploaded = await uploadQuestionImageToCloudinary(file);
+      if (activeImagePopupCallback) {
+        activeImagePopupCallback(uploaded.imageUrl);
+      }
+      showToast('Image uploaded!');
+      closeImageUploadPopup();
+    } catch (err) {
+      console.error('Popup image upload error:', err);
+      if (imgPopupStatusText) imgPopupStatusText.textContent = 'Upload failed — try again';
+      showToast(`Image upload error: ${err.message || 'Check Cloudinary preset'}`);
+    } finally {
+      if (imgPopupBrowseBtn) imgPopupBrowseBtn.disabled = false;
+    }
+  }
+
+  if (imgPopupCloseX) imgPopupCloseX.addEventListener('click', closeImageUploadPopup);
+  if (imageUploadPopupModal) {
+    imageUploadPopupModal.addEventListener('click', (e) => {
+      if (e.target === imageUploadPopupModal) closeImageUploadPopup();
+    });
+  }
+
+  if (imgPopupBrowseBtn && imgPopupFileInput) {
+    imgPopupBrowseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      imgPopupFileInput.click();
+    });
+  }
+
+  if (imgPopupDropzone && imgPopupFileInput) {
+    imgPopupDropzone.addEventListener('click', () => imgPopupFileInput.click());
+
+    imgPopupDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      imgPopupDropzone.classList.add('drag-over');
+    });
+
+    imgPopupDropzone.addEventListener('dragleave', () => {
+      imgPopupDropzone.classList.remove('drag-over');
+    });
+
+    imgPopupDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      imgPopupDropzone.classList.remove('drag-over');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processPopupImageFile(file);
+    });
+  }
+
+  if (imgPopupFileInput) {
+    imgPopupFileInput.addEventListener('change', () => {
+      const file = imgPopupFileInput.files?.[0];
+      if (file) processPopupImageFile(file);
+      imgPopupFileInput.value = '';
+    });
+  }
+
+  if (imgPopupUseUrlBtn && imgPopupUrlInput) {
+    imgPopupUseUrlBtn.addEventListener('click', () => {
+      const url = imgPopupUrlInput.value.trim();
+      if (!url) {
+        showToast('Please paste an image URL');
+        return;
+      }
+      if (activeImagePopupCallback) activeImagePopupCallback(url);
+      showToast('Image URL applied!');
+      closeImageUploadPopup();
+    });
+  }
+
+  // Global paste listener when Image Upload Popup is open
+  document.addEventListener('paste', (e) => {
+    if (!imageUploadPopupModal || !imageUploadPopupModal.classList.contains('open')) return;
+    const items = e.clipboardData?.items;
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith('image/')) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            e.preventDefault();
+            processPopupImageFile(blob);
+            return;
+          }
+        }
+      }
+    }
+    const pastedText = e.clipboardData?.getData('text/plain')?.trim();
+    if (pastedText && /^https?:\/\/.+/i.test(pastedText)) {
+      if (imgPopupUrlInput) imgPopupUrlInput.value = pastedText;
+    }
+  });
 
   // Logout Interaction
   if (logoutBtn) {
