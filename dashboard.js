@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Strictly enforce verified session from Admin-entered chest number
   const stored = sessionStorage.getItem('sibaq_participant');
   if (!stored) {
-    window.location.href = 'index.html';
+    window.location.href = 'quiz.html';
     return;
   }
 
@@ -81,12 +81,12 @@ document.addEventListener('DOMContentLoaded', () => {
   try {
     participant = JSON.parse(stored);
   } catch (e) {
-    window.location.href = 'index.html';
+    window.location.href = 'quiz.html';
     return;
   }
 
   if (!participant || !participant.chestNo) {
-    window.location.href = 'index.html';
+    window.location.href = 'quiz.html';
     return;
   }
 
@@ -340,16 +340,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (statNextTimeEl && statNextVenueEl) {
       if (events.length > 0) {
+        const primaryProg = events[0];
         statNextTimeEl.textContent = 'Exam Active';
-        statNextVenueEl.textContent = events[0].name;
-        if (events[0].titlePngUrl) {
+        statNextVenueEl.textContent = primaryProg.name;
+
+        // Apply Program Name, Title PNG Logo, Favicon, and Theme Colors after login
+        document.title = `${primaryProg.name} — Candidate Exam Terminal`;
+        const terminalHeadingEl = document.querySelector('.terminal-heading');
+        if (terminalHeadingEl) {
+          if (primaryProg.titlePngUrl) {
+            terminalHeadingEl.innerHTML = `<img src="${escapeHtml(primaryProg.titlePngUrl)}" alt="${escapeHtml(primaryProg.name)}" style="max-height:30px; vertical-align:middle; margin-right:8px; object-fit:contain; border-radius:4px;" /><span>${escapeHtml(primaryProg.name)}</span>`;
+          } else {
+            terminalHeadingEl.textContent = primaryProg.name;
+          }
+        }
+        if (primaryProg.titlePngUrl) {
           let fav = document.querySelector('link[rel="icon"]');
           if (!fav) {
             fav = document.createElement('link');
             fav.rel = 'icon';
             document.head.appendChild(fav);
           }
-          fav.href = events[0].titlePngUrl;
+          fav.href = primaryProg.titlePngUrl;
+        }
+        if (Array.isArray(primaryProg.themeColors) && primaryProg.themeColors.length > 0) {
+          const c1 = primaryProg.themeColors[0];
+          const c2 = primaryProg.themeColors[1] || c1;
+          const dashNav = document.querySelector('.dash-nav');
+          if (dashNav) dashNav.style.borderBottom = `3px solid ${c1}`;
+          const codeBox = document.querySelector('.primary-code-box');
+          if (codeBox) codeBox.style.borderColor = `${c1}55`;
+          document.body.style.background = `
+            radial-gradient(circle at 12% 15%, ${c1}1a, transparent 42%),
+            radial-gradient(circle at 88% 20%, ${c2}1a, transparent 40%),
+            #f8fafc
+          `;
         }
       } else {
         statNextTimeEl.textContent = 'Waiting';

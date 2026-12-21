@@ -84,8 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  applyProgramBrandingOnLogin();
-  window.addEventListener('firebase-auth-ready', applyProgramBrandingOnLogin);
+  // Program logo, name, and theme colors apply after candidate login (on dashboard/exam/result pages)
 
   if (quickSample && chestInput) {
     quickSample.addEventListener('click', () => {
