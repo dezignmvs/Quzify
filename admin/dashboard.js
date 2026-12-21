@@ -2915,7 +2915,18 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
       imgContainer.querySelector('.gform-img-dropzone')?.addEventListener('click', () => {
-        if (fileInput) fileInput.click();
+        if (typeof openImageUploadPopup === 'function') {
+          openImageUploadPopup((url) => {
+            card.setAttribute('data-image-url', url);
+            card.setAttribute('data-image-public-id', '');
+            if (promptInput && !promptInput.value.trim()) {
+              promptInput.value = 'Identify the picture shown below:';
+            }
+            renderQuestionImageBox(card);
+          });
+        } else if (fileInput) {
+          fileInput.click();
+        }
       });
     } else {
       imgContainer.style.display = 'none';
@@ -3073,7 +3084,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (uploadImgBtn && fileInput) {
       uploadImgBtn.addEventListener('click', () => {
-        fileInput.click();
+        if (typeof openImageUploadPopup === 'function') {
+          openImageUploadPopup((url) => {
+            card.setAttribute('data-image-url', url);
+            card.setAttribute('data-image-public-id', '');
+            if (promptInput && !promptInput.value.trim()) {
+              promptInput.value = 'Identify the picture shown below:';
+            }
+            renderQuestionImageBox(card);
+          });
+        } else {
+          fileInput.click();
+        }
       });
 
       fileInput.addEventListener('change', async () => {
