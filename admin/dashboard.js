@@ -1030,6 +1030,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => {});
   }
 
+  function syncStoreToIndexedDB(storeName, items) {
+    return openIndexedDB().then((db) => {
+      return new Promise((resolve) => {
+        const tx = db.transaction([storeName], 'readwrite');
+        const store = tx.objectStore(storeName);
+        store.clear();
+        (items || []).forEach((item) => store.put(item));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }).catch(() => {});
+  }
+
   // Retrieve all records from Firebase Firestore (with fallback)
   async function getAllRecordsFromDB() {
     const fdb = getFirebaseDB();
@@ -1041,7 +1054,7 @@ document.addEventListener('DOMContentLoaded', () => {
         snap.forEach((docSnap) => {
           list.push({ id: docSnap.id, ...docSnap.data() });
         });
-        list.forEach(r => saveRecordToIndexedDB(r).catch(() => {}));
+        syncStoreToIndexedDB(STORE_NAME, list).catch(() => {});
         return list;
       } catch (err) {
         console.warn('Firestore fetch records note (using local cache):', err);
@@ -1096,7 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         snap.forEach((docSnap) => {
           list.push({ ...docSnap.data(), chestNo: docSnap.data().chestNo || docSnap.id });
         });
-        list.forEach(s => saveStudentToIndexedDB(s).catch(() => {}));
+        syncStoreToIndexedDB(STUDENTS_STORE, list).catch(() => {});
         return list;
       } catch (err) {
         console.warn('Firestore fetch students note (using local cache):', err);
@@ -1244,13 +1257,46 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadAndRenderTable() {
     try {
       const records = await getAllRecordsFromDB();
+      // Group records by unique Program so assigned students do not duplicate rows in All Programs
+      const programGroupsMap = new Map();
+      records.forEach((rec) => {
+        const pName = String(rec.programName || '').trim();
+        const pCat = String(rec.category || 'General').trim();
+        const groupKey = pName
+          ? `${pName.toLowerCase()}__${pCat.toLowerCase()}`
+          : `__id__${String(rec.id || '')}`;
+        if (!programGroupsMap.has(groupKey)) {
+          programGroupsMap.set(groupKey, []);
+        }
+        programGroupsMap.get(groupKey).push(rec);
+      });
+
+      const uniquePrograms = [];
+      programGroupsMap.forEach((groupRecs) => {
+        // Pick the base program record (matching slug, or unassigned, or earliest created)
+        const sorted = [...groupRecs].sort((a, b) => {
+          const aSlugMatch = a.slug && String(a.id).toLowerCase() === String(a.slug).toLowerCase() ? 0 : 1;
+          const bSlugMatch = b.slug && String(b.id).toLowerCase() === String(b.slug).toLowerCase() ? 0 : 1;
+          if (aSlugMatch !== bSlugMatch) return aSlugMatch - bSlugMatch;
+          const aUnassigned = !a.chestNo ? 0 : 1;
+          const bUnassigned = !b.chestNo ? 0 : 1;
+          if (aUnassigned !== bUnassigned) return aUnassigned - bUnassigned;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+        const rep = sorted[0];
+        uniquePrograms.push({
+          ...rep,
+          displayId: rep.slug || rep.id
+        });
+      });
+
       // Sort newest first
-      records.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      uniquePrograms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!dataTableBody) return;
       dataTableBody.innerHTML = '';
 
-      if (records.length === 0) {
+      if (uniquePrograms.length === 0) {
         dataTableBody.innerHTML = `
           <tr class="empty-state-row">
             <td colspan="3" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
@@ -1270,8 +1316,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      records.forEach((rec) => {
-        const row = createRowElement(rec);
+      uniquePrograms.forEach((rec) => {
+        const row = createRowElement({ ...rec, id: rec.displayId || rec.id });
+        row.setAttribute('data-id', rec.id);
+        row.setAttribute('data-program-name', rec.programName || '');
+        row.setAttribute('data-category', rec.category || 'General');
         dataTableBody.appendChild(row);
       });
 
@@ -1770,7 +1819,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const row = deleteBtn.closest('tr');
         if (row) {
           const recordId = row.getAttribute('data-id') || row.querySelector('.id-tag')?.textContent?.trim();
-          const programTitle = row.querySelector('.program-title')?.textContent || 'Record';
+          const programTitle = row.getAttribute('data-program-name') || row.querySelector('.program-title')?.textContent?.trim() || 'Record';
+          const rowCategory = row.getAttribute('data-category') || 'General';
 
           row.style.transition = 'all 0.22s ease-out';
           row.style.opacity = '0';
@@ -1779,15 +1829,33 @@ document.addEventListener('DOMContentLoaded', () => {
           setTimeout(async () => {
             row.remove();
             try {
-              if (recordId) {
-                await deleteRecordFromDB(recordId);
+              const allRecs = await getAllRecordsFromDB();
+              const recsToDelete = allRecs.filter(
+                (r) =>
+                  String(r.id) === String(recordId) ||
+                  (programTitle &&
+                    String(r.programName || '').trim().toLowerCase() === programTitle.toLowerCase() &&
+                    String(r.category || 'General').trim().toLowerCase() === rowCategory.toLowerCase())
+              );
+
+              for (const rec of recsToDelete) {
+                await deleteRecordFromDB(rec.id);
               }
+
+              // Unlink deleted program from any students assigned to it
+              const allStudents = await getAllStudentsFromDB();
+              for (const std of allStudents) {
+                if (String(std.programName || '').trim().toLowerCase() === programTitle.toLowerCase()) {
+                  await saveStudentToDB({ ...std, programName: '', updatedAt: Date.now() });
+                }
+              }
+
               showToast(`Deleted "${programTitle}" from Firebase`);
-              const remaining = await getAllRecordsFromDB();
-              if (remaining.length === 0) {
-                await loadAndRenderTable();
-              }
+              await loadAndRenderTable();
               await loadAndRenderQuestionTable();
+              await loadAndRenderStudentsTable();
+              if (typeof loadAndRenderValuationTable === 'function') await loadAndRenderValuationTable();
+              if (typeof loadAndRenderScheduledPrograms === 'function') await loadAndRenderScheduledPrograms();
             } catch (err) {
               console.error('Error deleting from Firebase:', err);
             }
@@ -4904,6 +4972,47 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
             try {
               if (chestNo) {
                 await deleteStudentFromDB(chestNo);
+
+                // Clean up any program records & local attempts tied to this deleted candidate
+                const allRecs = await getAllRecordsFromDB();
+                const matchingRecs = allRecs.filter(
+                  (r) => extractChestFromRecord(r).toLowerCase() === chestNo.toLowerCase()
+                );
+
+                for (const rec of matchingRecs) {
+                  const sameProgramOthers = allRecs.filter(
+                    (other) =>
+                      String(other.id) !== String(rec.id) &&
+                      String(other.programName || '').trim().toLowerCase() === String(rec.programName || '').trim().toLowerCase()
+                  );
+                  if (sameProgramOthers.length === 0) {
+                    await saveRecordToDB({
+                      ...rec,
+                      candidate: '0 Candidate',
+                      chestNo: '',
+                      examLocked: false,
+                      examStatus: '',
+                      lockReason: '',
+                      savedAnswers: {},
+                      valuated: false,
+                      valuationMarks: {},
+                      updatedAt: Date.now()
+                    });
+                  } else {
+                    await deleteRecordFromDB(rec.id);
+                  }
+                }
+
+                // Remove local attempt entries for this candidate
+                const attemptsMap = getCandidateAttemptsMap();
+                let attemptsChanged = false;
+                Object.keys(attemptsMap).forEach((k) => {
+                  if (k.startsWith(`${chestNo.toLowerCase()}__`)) {
+                    delete attemptsMap[k];
+                    attemptsChanged = true;
+                  }
+                });
+                if (attemptsChanged) saveCandidateAttemptsMap(attemptsMap);
               }
               showToast(`Deleted candidate "${studentName}" (#${chestNo}) from Firebase`);
               const remaining = await getAllStudentsFromDB();
@@ -4913,6 +5022,9 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
               if (remaining.length === 0) {
                 await loadAndRenderStudentsTable();
               }
+              await loadAndRenderTable();
+              await loadAndRenderQuestionTable();
+              if (typeof loadAndRenderValuationTable === 'function') await loadAndRenderValuationTable();
             } catch (err) {
               console.error('Error deleting candidate from Firebase:', err);
             }
