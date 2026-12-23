@@ -264,6 +264,9 @@ document.addEventListener('DOMContentLoaded', () => {
       hideAllMainSubviews();
 
       const tabName = link.getAttribute('data-tab');
+      if (tabName) {
+        try { localStorage.setItem('sibaq_admin_active_tab', tabName); } catch (e) {}
+      }
       const conf = tabConfigs[tabName] || {
         title: `${tabName} Panel`,
         subtitle: `Manage ${tabName.toLowerCase()} settings and records`,
@@ -1168,6 +1171,21 @@ document.addEventListener('DOMContentLoaded', () => {
         await loadAndRenderQuestionTable();
         if (typeof loadAndRenderValuationTable === 'function') await loadAndRenderValuationTable();
         if (typeof loadAndRenderScheduledPrograms === 'function') await loadAndRenderScheduledPrograms();
+
+        // Restore last active sidebar tab on page refresh
+        try {
+          const savedTab = localStorage.getItem('sibaq_admin_active_tab');
+          if (savedTab === 'Data:candidates') {
+            if (typeof switchDataSubpage === 'function') switchDataSubpage('candidates');
+          } else if (savedTab === 'Data:programs') {
+            if (typeof switchDataSubpage === 'function') switchDataSubpage('programs');
+          } else if (savedTab) {
+            const targetLink = document.querySelector(`.sidebar-menu .nav-link[data-tab="${CSS.escape(savedTab)}"]`);
+            if (targetLink && targetLink.style.display !== 'none') {
+              targetLink.click();
+            }
+          }
+        } catch (e) {}
       }
     } catch (err) {
       console.warn('Database initialization note:', err);
@@ -1203,6 +1221,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const dataNavBtn = document.getElementById('dataNavBtn');
 
   function switchDataSubpage(subpage) {
+    try {
+      localStorage.setItem('sibaq_admin_active_tab', subpage === 'candidates' ? 'Data:candidates' : 'Data:programs');
+    } catch (e) {}
     hideAllMainSubviews();
     if (breadcrumbParent) breadcrumbParent.style.display = '';
     if (breadcrumbParentSep) breadcrumbParentSep.style.display = '';
@@ -5385,7 +5406,15 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
   async function loadAndRenderValuationTable() {
     if (!valuationTableBody) return;
     try {
-      const records = await getAllRecordsFromDB();
+      const [records, allStudents] = await Promise.all([
+        getAllRecordsFromDB(),
+        getAllStudentsFromDB()
+      ]);
+      const validChestSet = new Set(
+        allStudents
+          .map((s) => String(s.chestNo || '').trim().toLowerCase())
+          .filter(Boolean)
+      );
       const savedExams = getSavedExamsMap();
       const attemptsMap = getCandidateAttemptsMap();
 
@@ -5406,6 +5435,8 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
           rec.candidate.toLowerCase().includes('0 candidate') ||
           rec.candidate.toLowerCase().includes('unassigned');
         if (isZeroCand || !rec.programName) return false;
+        const recChest = extractChestFromRecord(rec).toLowerCase();
+        if (!recChest || !validChestSet.has(recChest)) return false;
         if (sharedValKey) {
           return makeProgramExamKey(rec.programName, rec.category) === sharedValKey;
         }
