@@ -3114,9 +3114,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (OPTION_BASED_TYPES.has(type)) {
       const isMultiCorrect = type === 'checkbox' || type === 'hot_text';
       const optRows = card.querySelectorAll('.gform-option-row');
-      optRows.forEach((r) => {
-        const val = r.querySelector('.gform-option-input')?.value.trim() || '';
+      optRows.forEach((r, optIdx) => {
+        const rawVal = r.querySelector('.gform-option-input')?.value.trim() || '';
         const optImg = r.getAttribute('data-option-image') || '';
+        const val = rawVal || (optImg ? `Option ${optIdx + 1}` : '');
         const isCorrect = r.querySelector('.gform-correct-btn')?.classList.contains('active');
         if (val) {
           data.options.push(val);
