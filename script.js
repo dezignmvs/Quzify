@@ -23,9 +23,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const chestForm = document.getElementById('chestForm');
   const chestInput = document.getElementById('chestNumber');
   const chestError = document.getElementById('chestError');
+  const mobilePasswordInput = document.getElementById('mobilePassword');
+  const mobilePasswordError = document.getElementById('mobilePasswordError');
+  const toggleMobilePassBtn = document.getElementById('toggleMobilePassBtn');
   const submitBtn = document.getElementById('submitBtn');
   const alertBanner = document.getElementById('alertBanner');
   const quickSample = document.getElementById('quickSample');
+
+  if (toggleMobilePassBtn && mobilePasswordInput) {
+    toggleMobilePassBtn.addEventListener('click', () => {
+      const isPass = mobilePasswordInput.type === 'password';
+      mobilePasswordInput.type = isPass ? 'text' : 'password';
+    });
+  }
 
   const DB_NAME = 'SibaqRecordsDB';
   const DB_VERSION = 2;
@@ -99,12 +109,22 @@ document.addEventListener('DOMContentLoaded', () => {
       chestError.classList.remove('active');
       chestError.textContent = '';
     }
+    if (mobilePasswordError) {
+      mobilePasswordError.classList.remove('active');
+      mobilePasswordError.textContent = '';
+    }
     const wrap = chestInput ? chestInput.closest('.input-wrapper') : null;
     if (wrap) wrap.classList.remove('error');
+    const mobWrap = mobilePasswordInput ? mobilePasswordInput.closest('.input-wrapper') : null;
+    if (mobWrap) mobWrap.classList.remove('error');
     if (alertBanner) {
       alertBanner.style.display = 'none';
       alertBanner.className = 'alert-banner';
     }
+  }
+
+  if (mobilePasswordInput) {
+    mobilePasswordInput.addEventListener('input', clearErrors);
   }
 
   function showAlert(msg, type = 'error') {
@@ -229,25 +249,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Verify chest number strictly against Admin-entered candidates/records
-  async function verifyAdminCandidate(enteredCode) {
+  // Verify chest number + mobile password against Admin-entered candidates/records
+  async function verifyAdminCandidate(enteredCode, enteredMobile) {
     const cleanCode = enteredCode.trim();
     const lowerCode = cleanCode.toLowerCase();
+    const enteredMobDigits = String(enteredMobile || '').replace(/\D/g, '');
     const { students, records } = await fetchAdminData();
     const savedExams = getSavedExamsMap();
 
-    // Find matching candidate by Candidate ID (chestNo) or Mobile Number
-    const cleanDigits = cleanCode.replace(/\D/g, '');
+    // Find matching candidate by Candidate ID (chestNo)
     let matchedStudent = students.find((s) => {
       const sChest = String(s.chestNo || '').trim().toLowerCase();
-      const sMob = String(s.mobileNo || '').trim();
-      const sMobDigits = sMob.replace(/\D/g, '');
-      return (
-        sChest === lowerCode ||
-        (sMob && sMob.toLowerCase() === lowerCode) ||
-        (cleanDigits && cleanDigits.length >= 6 && sMobDigits && (sMobDigits === cleanDigits || sMobDigits.endsWith(cleanDigits)))
-      );
+      return sChest === lowerCode;
     });
+
+    // Verify Mobile Number password if student has a registered mobileNo
+    if (matchedStudent && matchedStudent.mobileNo) {
+      const regDigits = String(matchedStudent.mobileNo).replace(/\D/g, '');
+      const isMatch =
+        regDigits === enteredMobDigits ||
+        (regDigits.length >= 8 && enteredMobDigits.length >= 8 && regDigits.slice(-10) === enteredMobDigits.slice(-10)) ||
+        String(matchedStudent.mobileNo).trim().toLowerCase() === String(enteredMobile || '').trim().toLowerCase();
+      if (!isMatch) {
+        return { error: 'wrong_password' };
+      }
+    }
 
     // Also check if chest number was directly assigned in a program record
     const matchingRecordsByChest = records.filter((r) => {
@@ -323,9 +349,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return {
       chestNo: candidateChest,
       name: candidateName,
-      regId: `SBQ-${candidateChest}`,
+      regId: `CAND-${candidateChest}`,
       category: candidateCategory,
-      institution: 'Darul Huda Sibaq \'26',
+      institution: 'Candidate Portal',
       events: Array.from(uniqueEventsMap.values())
     };
   }
@@ -337,28 +363,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const rawVal = chestInput ? chestInput.value.trim() : '';
       const cleanVal = rawVal.replace(/^#/, '').trim();
+      const mobileVal = mobilePasswordInput ? mobilePasswordInput.value.trim() : '';
 
+      let hasErr = false;
       if (!cleanVal) {
-        chestError.textContent = 'Please enter your Admin-assigned chest number (e.g. A10).';
+        chestError.textContent = 'Please enter your Chest Number (e.g. aql01).';
         chestError.classList.add('active');
         chestInput.closest('.input-wrapper').classList.add('error');
-        return;
+        hasErr = true;
       }
+      if (mobilePasswordInput && !mobileVal) {
+        if (mobilePasswordError) {
+          mobilePasswordError.textContent = 'Please enter your registered mobile number.';
+          mobilePasswordError.classList.add('active');
+        }
+        mobilePasswordInput.closest('.input-wrapper')?.classList.add('error');
+        hasErr = true;
+      }
+      if (hasErr) return;
 
       submitBtn.classList.add('loading');
       submitBtn.disabled = true;
 
       try {
-        const participant = await verifyAdminCandidate(cleanVal);
+        const participant = await verifyAdminCandidate(cleanVal, mobileVal);
 
         submitBtn.classList.remove('loading');
         submitBtn.disabled = false;
 
         if (!participant) {
-          chestError.textContent = `Chest code "${cleanVal.toUpperCase()}" is not registered by Admin.`;
+          chestError.textContent = `Chest Number "${cleanVal.toUpperCase()}" is not registered.`;
           chestError.classList.add('active');
           chestInput.closest('.input-wrapper').classList.add('error');
-          showAlert('Access Denied: Only chest numbers entered by Admin can access the candidate portal.', 'error');
+          showAlert('Access Denied: Chest Number not found.', 'error');
+          return;
+        }
+
+        if (participant.error === 'wrong_password') {
+          if (mobilePasswordError) {
+            mobilePasswordError.textContent = 'Mobile number does not match this Chest Number.';
+            mobilePasswordError.classList.add('active');
+          }
+          mobilePasswordInput?.closest('.input-wrapper')?.classList.add('error');
+          showAlert('Invalid Chest Number or Mobile Number.', 'error');
           return;
         }
 

@@ -4,17 +4,474 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Online Examination Portal — Quiz Sign-In</title>
-  <meta name="description" content="Online Examination Portal. Enter your Candidate ID or Mobile Number to begin your exam." />
+  <meta name="description" content="Online Examination Portal. Sign in with your Chest Number and Mobile Number to start your exam." />
   
-  <!-- Modern Clean Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .creative-bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(224, 104, 75, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(30, 36, 43, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 40%, transparent 100%);
+    }
+
+    /* Creative Floating Glass Header */
+    .creative-header-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      width: 100%;
+      max-width: 100%;
+      margin: 14px 0 0;
+      padding: 0 24px;
+      box-sizing: border-box;
+    }
+
+    .creative-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(224, 104, 75, 0.18);
+      box-shadow:
+        0 12px 34px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .creative-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .creative-brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e0684b 0%, #f59e0b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(224, 104, 75, 0.28);
+    }
+
+    .creative-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .creative-brand-text .exam-sys-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #161b22;
+      letter-spacing: -0.02em;
+    }
+
+    .creative-brand-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e0684b;
+      margin-top: 2px;
+    }
+
+    .creative-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-home-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(30, 36, 43, 0.12);
+      color: #1e242b;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: all 0.18s ease;
+    }
+
+    .header-home-pill:hover {
+      border-color: #e0684b;
+      color: #e0684b;
+      transform: translateY(-1px);
+    }
+
+    .header-live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.1);
+      border: 1px solid rgba(22, 163, 74, 0.24);
+      color: #15803d;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .quiz-signin-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: 1.05fr 430px;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 880px) {
+      .quiz-signin-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .creative-header-wrap,
+      .quiz-signin-wrap {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .creative-header {
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(27, 34, 44, 0.96) 0%, rgba(17, 22, 29, 0.96) 100%);
+        border-color: rgba(224, 104, 75, 0.35);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      }
+      .creative-brand {
+        gap: 10px;
+        flex: 1;
+      }
+      .creative-brand-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+      .creative-brand-text {
+        min-width: 0;
+      }
+      .creative-brand-text .exam-sys-name {
+        font-size: 0.86rem;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .creative-brand-sub {
+        font-size: 0.6rem;
+        color: #ff9c82;
+        white-space: nowrap;
+      }
+      .header-home-pill {
+        padding: 7px 11px;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+      }
+      .header-live-chip {
+        padding: 7px 10px;
+      }
+      .header-live-chip span:last-child {
+        display: none;
+      }
+      .quiz-decor-panel,
+      .quiz-login-card {
+        padding: 26px 20px;
+        border-radius: 22px;
+      }
+    }
+
+    .quiz-decor-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 38px 34px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #1b222c 0%, #11161d 100%);
+      color: #f8fafc;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .quiz-decor-panel::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -80px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224, 104, 75, 0.35) 0%, rgba(245, 158, 11, 0.12) 48%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .quiz-decor-panel::after {
+      content: "";
+      position: absolute;
+      bottom: -80px;
+      left: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .quiz-decor-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(224, 104, 75, 0.18);
+      border: 1px solid rgba(224, 104, 75, 0.35);
+      color: #ff9c82;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .quiz-decor-title {
+      position: relative;
+      z-index: 1;
+      margin: 14px 0 10px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
+      color: #ffffff;
+    }
+
+    .quiz-decor-sub {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 0.94rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .quiz-steps-list {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-step-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 15px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .quiz-step-item:hover {
+      transform: translateX(4px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .quiz-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e0684b, #f59e0b);
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(224, 104, 75, 0.35);
+    }
+
+    .quiz-step-item span:last-child {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .quiz-login-card {
+      position: relative;
+      padding: 36px 32px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(30, 36, 43, 0.08);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .quiz-login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 28px;
+      right: 28px;
+      height: 4px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(90deg, #e0684b, #f59e0b);
+    }
+
+    .quiz-login-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .quiz-login-head .exam-key-icon {
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .quiz-login-head .card-title {
+      margin: 0;
+      font-size: 1.38rem;
+    }
+
+    .quiz-pass-wrap {
+      position: relative;
+    }
+
+    .quiz-pass-wrap input {
+      padding-right: 44px !important;
+    }
+
+    .quiz-eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .quiz-eye-btn:hover {
+      color: #e0684b;
+      background: rgba(224, 104, 75, 0.08);
+    }
+
+    .quiz-eye-btn:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    /* Smooth Entrance & State Change Animations */
+    @keyframes headerDropIn {
+      from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    body.is-leaving .quiz-signin-wrap,
+    body.is-leaving .creative-header-wrap {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .creative-header-wrap {
+      animation: headerDropIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .quiz-decor-panel {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    .quiz-login-card {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    }
+
+    .quiz-login-card input,
+    .quiz-login-card .submit-btn,
+    .alert-banner,
+    .field-error {
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body class="exam-portal-body">
-  <!-- Desktop / Tablet Only Device Guard (Blocks Mobile & Small Screens < 768px) -->
+  <!-- Desktop / Tablet Only Device Guard -->
   <div class="device-guard-overlay" id="deviceGuardOverlay" role="alert">
     <div class="device-guard-card">
       <div class="device-guard-icon">
@@ -27,194 +484,165 @@
       <span class="device-guard-badge">DESKTOP &amp; TABLET ONLY</span>
       <h1 class="device-guard-title">Unsupported Screen Size</h1>
       <p class="device-guard-text">
-        This Online Examination Portal works only on <strong>Desktop</strong> and <strong>Tablet</strong> screens (minimum width <code>768px</code>). Please switch to a Desktop or Tablet device to access the portal.
+        This Online Examination Portal works only on <strong>Desktop</strong> and <strong>Tablet</strong> screens (minimum width <code>768px</code>).
       </p>
     </div>
   </div>
 
-  <!-- Ambient background elements to softly reveal frosted glass refraction -->
+  <!-- Creative Background Grid + Ambient Glows -->
+  <div class="creative-bg-grid" aria-hidden="true"></div>
   <div class="ambient-glow glow-gold" aria-hidden="true"></div>
   <div class="ambient-glow glow-terracotta" aria-hidden="true"></div>
   <div class="ambient-glow glow-green" aria-hidden="true"></div>
 
-  <!-- Top Official Examination Header Bar -->
-  <header class="exam-topbar">
-    <div class="exam-topbar-inner">
-      <div class="exam-brand-group">
-        <img 
-          src="" 
-          alt="" 
-          class="exam-topbar-logo"
-          id="portalBrandLogo"
-          style="display: none;"
-        />
-        <div class="exam-brand-titles">
-          <strong class="exam-sys-name" id="portalBrandTitle">Online Examination Portal</strong>
-        </div>
-      </div>
-
-      <div class="exam-topbar-right">
-        <a href="index.html" class="invigilator-link" title="Back to Home">
-          <span>&larr; Home</span>
-        </a>
-        <div class="exam-server-pill">
-          <span class="server-dot"></span>
-          <span>Exam Server Active</span>
-        </div>
-        <a href="admin/index.html" class="invigilator-link" title="Admin & Invigilator Login">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+  <!-- Creative Floating Header Bar (No Admin links) -->
+  <div class="creative-header-wrap">
+    <header class="creative-header">
+      <div class="creative-brand">
+        <div class="creative-brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
           </svg>
-          <span>Invigilator / Admin</span>
-        </a>
+        </div>
+        <img src="" alt="" class="exam-topbar-logo" id="portalBrandLogo" style="display: none;" />
+        <div class="creative-brand-text">
+          <strong class="exam-sys-name" id="portalBrandTitle">Online Examination Portal</strong>
+          <span class="creative-brand-sub">Candidate Quiz Terminal</span>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <!-- Main Examination Terminal Layout -->
-  <main class="exam-portal-container">
-    <div class="exam-terminal-grid">
-      
-      <!-- Left Panel: Examination Guidelines & Instructions -->
-      <section class="exam-info-panel glass-card">
-        <div class="exam-badge-row">
-          <span class="exam-mode-pill">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            OFFICIAL EXAM TERMINAL
-          </span>
-          <span class="exam-session-code">SESSION 2026</span>
+      <div class="creative-header-actions">
+        <a href="index.html" class="header-home-pill" title="Back to Home">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Home</span>
+        </a>
+        <div class="header-live-chip">
+          <span class="server-dot"></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+          <span>Exam Live</span>
         </div>
+      </div>
+    </header>
+  </div>
 
-        <h1 class="exam-hero-title">Candidate Examination &amp; Assessment Portal</h1>
-        <p class="exam-hero-desc">
-          Authenticate with your Admin-registered <strong>Candidate ID</strong> or <strong>Mobile Number</strong> to view your allocated programs and start your examination.
+  <main class="quiz-signin-wrap">
+    <!-- Left Dark Creative Info Card -->
+    <section class="quiz-decor-panel">
+      <div>
+        <span class="quiz-decor-badge">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          CANDIDATE QUIZ PORTAL
+        </span>
+        <h1 class="quiz-decor-title">Sign In to Start Your Quiz</h1>
+        <p class="quiz-decor-sub">
+          Enter your assigned Chest Number and registered Mobile Number to unlock your examination.
         </p>
+      </div>
 
-        <!-- Examination Instructions List -->
-        <div class="exam-instructions-box">
-          <div class="instructions-header">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      <div class="quiz-steps-list">
+        <div class="quiz-step-item">
+          <span class="quiz-step-num">01</span>
+          <span>Enter your Chest Number (e.g. aql01)</span>
+        </div>
+        <div class="quiz-step-item">
+          <span class="quiz-step-num">02</span>
+          <span>Enter your registered Mobile Number as Password</span>
+        </div>
+        <div class="quiz-step-item">
+          <span class="quiz-step-num">03</span>
+          <span>Click Start Exam on your allocated program</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Candidate Sign-In Card -->
+    <section class="quiz-login-card" id="cardContainer">
+      <div class="quiz-login-head">
+        <div class="exam-key-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <h2 class="card-title">Candidate Sign-In</h2>
+      </div>
+
+      <div class="alert-banner" id="alertBanner" role="alert" aria-live="polite"></div>
+
+      <form class="auth-form" id="chestForm" novalidate>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="chestNumber">Chest Number</label>
+          </div>
+          <div class="input-wrapper exam-code-input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="7" y1="8" x2="17" y2="8"></line>
+              <line x1="7" y1="12" x2="13" y2="12"></line>
             </svg>
-            <span>Candidate Instructions</span>
+            <input 
+              type="text" 
+              id="chestNumber" 
+              name="chestNumber" 
+              value=""
+              placeholder="e.g. aql01" 
+              required 
+              maxlength="20"
+              autocomplete="off"
+              autofocus
+            />
           </div>
-
-          <ul class="instructions-list">
-            <li>
-              <span class="step-num">01</span>
-              <div>
-                <strong>Verified Candidate ID Only</strong>
-                <p>Enter the Candidate ID or Mobile Number registered by the Admin (e.g., <code>aql01</code>).</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">02</span>
-              <div>
-                <strong>Check Allocated Programs</strong>
-                <p>After login, verify your assigned Program Name on your exam dashboard.</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">03</span>
-              <div>
-                <strong>Click "Start" to Begin Exam</strong>
-                <p>Use the <strong>Start</strong> button next to your program to open the live exam question and submit your response.</p>
-              </div>
-            </li>
-          </ul>
+          <span class="field-error" id="chestError"></span>
         </div>
 
-        <!-- Bottom Terminal Specs -->
-        <div class="exam-specs-strip">
-          <div class="spec-item">
-            <span class="spec-label">ACCESS MODE</span>
-            <span class="spec-val">Candidate ID / Mobile Verified</span>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="mobilePassword">Password (Mobile Number)</label>
           </div>
-          <div class="spec-item">
-            <span class="spec-label">EXAM FORMAT</span>
-            <span class="spec-val">Fullscreen Proctored CBT</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Panel: Candidate Authentication Card -->
-      <section class="exam-login-panel glass-card" id="cardContainer">
-        <div class="exam-login-header">
-          <div class="exam-key-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-              <polyline points="10 9 9 9 8 9"></polyline>
+          <div class="input-wrapper exam-code-input-wrap quiz-pass-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-          </div>
-          <h2 class="card-title">Candidate Sign-In</h2>
-          <p class="card-subtitle">Enter your Candidate ID or Mobile Number to unlock your exam paper</p>
-        </div>
-
-        <!-- Alert Notification Banner -->
-        <div class="alert-banner" id="alertBanner" role="alert" aria-live="polite"></div>
-
-        <!-- Chest Number Form -->
-        <form class="auth-form" id="chestForm" novalidate>
-          <div class="form-group">
-            <div class="label-row">
-              <label for="chestNumber">Candidate ID / Mobile No</label>
-              <span class="sample-tag" id="quickSample">e.g. <strong>aql01</strong></span>
-            </div>
-            
-            <div class="input-wrapper exam-code-input-wrap">
-              <svg class="input-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                <line x1="7" y1="8" x2="17" y2="8"></line>
-                <line x1="7" y1="12" x2="13" y2="12"></line>
+            <input 
+              type="password" 
+              id="mobilePassword" 
+              name="mobilePassword" 
+              value=""
+              placeholder="Enter mobile number" 
+              required 
+              maxlength="20"
+              autocomplete="off"
+            />
+            <button type="button" class="quiz-eye-btn" id="toggleMobilePassBtn" title="Show/Hide Password">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
               </svg>
-              <input 
-                type="text" 
-                id="chestNumber" 
-                name="chestNumber" 
-                value=""
-                placeholder="e.g. aql01 or 9876543210" 
-                required 
-                maxlength="20"
-                autocomplete="off"
-                autofocus
-              />
-            </div>
-            <span class="field-error" id="chestError"></span>
+            </button>
           </div>
+          <span class="field-error" id="mobilePasswordError"></span>
+        </div>
 
-          <div class="exam-declaration-box">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-              <polyline points="22 4 12 14.01 9 11.01"></polyline>
-            </svg>
-            <span>I confirm that I am the registered candidate assigned to this ID.</span>
-          </div>
-
-          <!-- Submit Button -->
-          <button type="submit" class="submit-btn exam-enter-btn" id="submitBtn">
-            <span class="btn-text">Verify &amp; Enter Exam Portal →</span>
-            <span class="btn-spinner" aria-hidden="true"></span>
-          </button>
-        </form>
-
-        <!-- Footer Navigation to Admin -->
-        <footer class="card-footer exam-card-footer">
-          <p>Exam Controller? <a href="admin/index.html">Open Admin Dashboard →</a></p>
-        </footer>
-      </section>
-
-    </div>
+        <button type="submit" class="submit-btn exam-enter-btn" id="submitBtn" style="margin-top: 8px;">
+          <span class="btn-text">Enter Quiz &rarr;</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+    </section>
   </main>
 
-  <!-- Firebase JS SDK v13.1.0 (App, Analytics, Auth with Anonymous Sign-In, Cloud Firestore DB) -->
+  <!-- Firebase JS SDK v13.1.0 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
@@ -248,6 +676,21 @@
     };
 
     signInAnonymously(auth).catch(() => {});
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const homeLink = document.querySelector('.header-home-pill');
+      if (homeLink) {
+        homeLink.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          document.body.classList.add('is-leaving');
+          setTimeout(() => {
+            window.location.href = homeLink.href;
+          }, 220);
+        });
+      }
+    });
   </script>
   <script src="script.js"></script>
 </body>

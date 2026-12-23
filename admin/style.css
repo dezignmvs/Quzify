@@ -618,17 +618,7 @@ html, body {
   color: var(--text-muted);
 }
 
-@media (max-width: 767px) {
-  body {
-    overflow: hidden !important;
-    height: 100vh !important;
-  }
-
-  body > *:not(.device-guard-overlay):not(script) {
-    display: none !important;
-  }
-
-  .device-guard-overlay {
-    display: flex !important;
-  }
+/* Mobile screens (< 768px) are now enabled */
+.device-guard-overlay {
+  display: none !important;
 }
