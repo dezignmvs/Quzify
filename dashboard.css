@@ -2744,7 +2744,7 @@
 
 @media (max-width: 640px) {
   .dash-nav {
-    padding: 12px 16px;
+    padding: 0 10px;
   }
   .dossier-metrics-grid {
     grid-template-columns: 1fr;
@@ -2753,9 +2753,38 @@
     grid-template-columns: 1fr;
   }
   .dash-main {
-    padding: 20px 14px;
+    padding: 18px 12px 44px;
   }
   .section-card {
-    padding: 20px 16px;
+    padding: 18px 14px;
+  }
+  .exam-fs-topbar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .exam-fs-meta {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+  .exam-fs-stage-wrap {
+    padding: 12px 10px;
+  }
+  .exam-slide-card {
+    padding: 18px 14px;
+    border-radius: 18px;
+  }
+  .slide-options-grid {
+    grid-template-columns: 1fr;
+  }
+  .exam-fs-bottombar {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .slide-nav-btn {
+    padding: 10px 14px;
+    font-size: 0.84rem;
   }
 }
