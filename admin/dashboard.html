@@ -1688,7 +1688,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
     import { 
-      getFirestore, 
+      initializeFirestore, 
       collection, 
       doc, 
       setDoc, 
@@ -1714,7 +1714,10 @@
     const app = initializeApp(firebaseConfig);
     try { getAnalytics(app); } catch (e) {}
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+      useFetchStreams: false
+    });
 
     // Global Firebase state for portal data operations
     window.SibaqFirebase = {
