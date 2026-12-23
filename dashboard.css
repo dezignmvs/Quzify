@@ -2759,28 +2759,69 @@
     padding: 18px 14px;
   }
   .exam-fs-topbar {
-    padding: 10px 14px;
+    padding: 10px 12px;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .exam-fs-brand {
+    width: 100%;
+    justify-content: space-between;
   }
   .exam-fs-meta {
     flex-wrap: wrap;
     gap: 8px;
     font-size: 0.75rem;
   }
+  .exam-fs-progress-strip {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .exam-slide-dots {
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    flex-wrap: nowrap;
+  }
   .exam-fs-stage-wrap {
-    padding: 12px 10px;
+    align-items: flex-start;
+    padding: 12px 10px 24px;
   }
   .exam-slide-card {
+    min-height: auto;
     padding: 18px 14px;
+    gap: 14px;
     border-radius: 18px;
+  }
+  .slide-question-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .slide-question-title {
+    font-size: 1.05rem;
+    line-height: 1.45;
   }
   .slide-options-grid {
     grid-template-columns: 1fr;
   }
+  .wg-grid-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wg-match-row,
+  .wg-dd-expression-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
   .exam-fs-bottombar {
-    padding: 12px 14px;
+    padding: 10px 12px;
     flex-wrap: wrap;
+    gap: 8px;
+  }
+  .slide-right-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
     gap: 8px;
   }
   .slide-nav-btn {
