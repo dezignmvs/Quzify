@@ -5930,9 +5930,82 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
               <button type="button" class="val-choice-btn val-nonselect-btn ${item.selectionStatus === 'not_selected' ? 'active' : ''}" title="Mark as Non-Selected">
                 <span>✗ Non-Select</span>
               </button>
+              <button type="button" class="row-action-btn delete-btn val-delete-btn" title="Delete row from Valuation">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  <line x1="10" y1="11" x2="10" y2="17"></line>
+                  <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+              </button>
             </div>
           </td>
         `;
+
+        const valDeleteBtn = tr.querySelector('.val-delete-btn');
+        if (valDeleteBtn) {
+          valDeleteBtn.addEventListener('click', () => {
+            valDeleteBtn.disabled = true;
+            tr.style.transition = 'all 0.22s ease-out';
+            tr.style.opacity = '0';
+            tr.style.transform = 'translateX(-12px)';
+            setTimeout(async () => {
+              try {
+                const chestKey = extractChestFromRecord(item.rec).toLowerCase();
+                const allRecs = await getAllRecordsFromDB();
+                const sameProgramOthers = allRecs.filter(
+                  (other) =>
+                    String(other.id) !== String(item.rec.id) &&
+                    String(other.programName || '').trim().toLowerCase() === String(item.programName || '').trim().toLowerCase()
+                );
+
+                if (sameProgramOthers.length === 0) {
+                  await saveRecordToDB({
+                    ...item.rec,
+                    candidate: '0 Candidate',
+                    chestNo: '',
+                    examLocked: false,
+                    examStatus: '',
+                    lockReason: '',
+                    savedAnswers: {},
+                    valuated: false,
+                    valuationMarks: {},
+                    selectionStatus: '',
+                    updatedAt: Date.now()
+                  });
+                } else {
+                  await deleteRecordFromDB(item.rec.id);
+                }
+
+                if (chestKey) {
+                  const attemptsMap = getCandidateAttemptsMap();
+                  let changed = false;
+                  Object.keys(attemptsMap).forEach((k) => {
+                    if (k.startsWith(`${chestKey}__`)) {
+                      delete attemptsMap[k];
+                      changed = true;
+                    }
+                  });
+                  if (changed) saveCandidateAttemptsMap(attemptsMap);
+
+                  const allStudents = await getAllStudentsFromDB();
+                  const matchedStd = allStudents.find((s) => String(s.chestNo || '').trim().toLowerCase() === chestKey);
+                  if (matchedStd && String(matchedStd.programName || '').trim().toLowerCase() === String(item.programName || '').trim().toLowerCase()) {
+                    await saveStudentToDB({ ...matchedStd, programName: '', updatedAt: Date.now() });
+                  }
+                }
+
+                showToast(`Removed ${item.candidateDisplay} from Valuation`);
+                await loadAndRenderValuationTable();
+                await loadAndRenderStudentsTable();
+                if (typeof loadAndRenderChestsView === 'function') await loadAndRenderChestsView();
+              } catch (err) {
+                console.error('Error deleting valuation row:', err);
+                showToast('Could not delete row');
+              }
+            }, 200);
+          });
+        }
 
         const reopenRowBtn = tr.querySelector('.val-reopen-btn');
         if (reopenRowBtn) {
