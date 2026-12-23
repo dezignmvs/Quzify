@@ -2501,11 +2501,6 @@ document.addEventListener('DOMContentLoaded', () => {
   async function startFullscreenSlideExam(prog) {
     if (!candidateExamModal) return;
 
-    if (window.innerWidth < 768) {
-      showToast('This portal works only on Desktop and Tablet screens (min 768px).');
-      return;
-    }
-
     const lockState = resolveProgramLockState(prog);
     if (lockState.isLocked) {
       showToast('This exam is locked. Ask Admin to reopen another chance.');
@@ -2769,10 +2764,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('resize', () => {
     if (!isExamActive) return;
-    if (window.innerWidth < 768) {
-      autoSaveAndLockExam('Unsupported Screen Size');
-      return;
-    }
     const currentRatio = window.devicePixelRatio || 1;
     if (Math.abs(currentRatio - initialPixelRatio) > 0.05) {
       autoSaveAndLockExam('Zoom In/Out');
