@@ -2531,10 +2531,30 @@ document.addEventListener('DOMContentLoaded', () => {
       ...(prevAttempt?.answers || {})
     };
 
-    // Build slides array
+    // Helper: Fisher-Yates shuffle
+    const shuffleArray = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    // Build slides array (shuffle questions and each question's options)
     const rawQuestions = Array.isArray(prog.examQuestions) ? prog.examQuestions : [];
     if (rawQuestions.length > 0) {
-      activeSlides = rawQuestions;
+      const preparedQuestions = rawQuestions.map((q, origIdx) => {
+        const cloned = {
+          ...q,
+          id: q.id || `slide_${origIdx}`
+        };
+        if (Array.isArray(cloned.options) && cloned.options.length > 1) {
+          cloned.options = shuffleArray(cloned.options);
+        }
+        return cloned;
+      });
+      activeSlides = shuffleArray(preparedQuestions);
     } else {
       activeSlides = [
         {
