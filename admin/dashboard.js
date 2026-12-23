@@ -1092,9 +1092,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (fdb) {
       try {
-        const { doc, deleteDoc } = window.SibaqFirebase;
+        const { collection, getDocs, doc, deleteDoc } = window.SibaqFirebase;
         const docRef = doc(fdb, STORE_NAME, String(id));
         await deleteDoc(docRef);
+        // Also remove any doc whose internal id matches (in case docSnap.id differs)
+        const snap = await getDocs(collection(fdb, STORE_NAME));
+        const targetLower = String(id).trim().toLowerCase();
+        for (const d of snap.docs) {
+          const dId = String(d.data()?.id || d.id).trim().toLowerCase();
+          if (d.id.trim().toLowerCase() === targetLower || dId === targetLower) {
+            await deleteDoc(d.ref);
+          }
+        }
         return;
       } catch (err) {
         console.warn('Firestore delete record note (deleted locally):', err);
@@ -1147,9 +1156,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (fdb) {
       try {
-        const { doc, deleteDoc } = window.SibaqFirebase;
+        const { collection, getDocs, doc, deleteDoc } = window.SibaqFirebase;
         const docRef = doc(fdb, STUDENTS_STORE, String(chestNo));
         await deleteDoc(docRef);
+        // Also remove any doc whose internal chestNo or doc ID matches (case-insensitive)
+        const snap = await getDocs(collection(fdb, STUDENTS_STORE));
+        const targetLower = String(chestNo).trim().toLowerCase();
+        for (const d of snap.docs) {
+          const dChest = String(d.data()?.chestNo || d.id).trim().toLowerCase();
+          if (d.id.trim().toLowerCase() === targetLower || dChest === targetLower) {
+            await deleteDoc(d.ref);
+          }
+        }
         return;
       } catch (err) {
         console.warn('Firestore delete student note (deleted locally):', err);
@@ -5616,11 +5634,11 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
         getAllRecordsFromDB(),
         getAllStudentsFromDB()
       ]);
-      const validChestSet = new Set(
-        allStudents
-          .map((s) => String(s.chestNo || '').trim().toLowerCase())
-          .filter(Boolean)
-      );
+      const validStudentMap = new Map();
+      allStudents.forEach((s) => {
+        const key = String(s.chestNo || '').trim().toLowerCase();
+        if (key) validStudentMap.set(key, s);
+      });
       const savedExams = getSavedExamsMap();
       const attemptsMap = getCandidateAttemptsMap();
 
@@ -5642,7 +5660,12 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
           rec.candidate.toLowerCase().includes('unassigned');
         if (isZeroCand || !rec.programName) return false;
         const recChest = extractChestFromRecord(rec).toLowerCase();
-        if (!recChest || !validChestSet.has(recChest)) return false;
+        const matchedStudent = recChest ? validStudentMap.get(recChest) : null;
+        if (!matchedStudent) return false;
+        const studentProg = String(matchedStudent.programName || '').trim().toLowerCase();
+        const recProg = String(rec.programName || '').trim().toLowerCase();
+        if (studentProg && studentProg !== recProg) return false;
+        if (!studentProg) return false;
         if (sharedValKey) {
           return makeProgramExamKey(rec.programName, rec.category) === sharedValKey;
         }
