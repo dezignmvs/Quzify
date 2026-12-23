@@ -84,6 +84,10 @@
               <span class="submenu-bullet"></span>
               <span>Candidates</span>
             </button>
+            <button type="button" class="submenu-link" data-subpage="chests" id="submenuChests">
+              <span class="submenu-bullet"></span>
+              <span>Chests</span>
+            </button>
           </div>
         </div>
 
@@ -498,6 +502,52 @@
                 </tbody>
               </table>
             </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           SUBPAGE 3: CHESTS (PROGRAM TABS + CHEST CODE / NAME / NUMBER + EXCEL)
+           =================================================================== -->
+      <div class="data-subpage-view" id="chestsView" style="display: none;">
+        <section class="panel-card">
+          <div class="panel-header-row">
+            <div>
+              <h1 class="panel-heading">Program Chests</h1>
+              <p class="panel-subtitle">Select a program tab to view Chest Code, Name, and Number and download Excel</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="candidate-count-badge" id="chestsCountBadge">0 Candidates</span>
+              <button type="button" class="add-record-btn" id="downloadChestsExcelBtn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="valuation-program-tabs" id="chestsProgramTabs" style="margin-bottom: 18px;"></div>
+
+          <div class="table-wrapper">
+            <table class="admin-data-table" id="chestsTable">
+              <thead>
+                <tr>
+                  <th style="width: 180px;">Chest Code</th>
+                  <th>Name</th>
+                  <th style="width: 200px;">Number</th>
+                </tr>
+              </thead>
+              <tbody id="chestsTableBody">
+                <tr class="empty-state-row">
+                  <td colspan="3" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                    Select a program tab above to view candidate chest codes
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
@@ -1010,6 +1060,52 @@
       </div>
 
       <!-- ===================================================================
+           SUBPAGE 3: CHESTS (PROGRAM TABS + CHEST CODE / NAME / NUMBER + EXCEL)
+           =================================================================== -->
+      <div class="data-subpage-view" id="chestsView" style="display: none;">
+        <section class="panel-card">
+          <div class="panel-header-row">
+            <div>
+              <h1 class="panel-heading">Program Chests</h1>
+              <p class="panel-subtitle">Select a program tab to view Chest Code, Name, and Number and download Excel</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="candidate-count-badge" id="chestsCountBadge">0 Candidates</span>
+              <button type="button" class="add-record-btn" id="downloadChestsExcelBtn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="valuation-program-tabs" id="chestsProgramTabs" style="margin-bottom: 18px;"></div>
+
+          <div class="table-wrapper">
+            <table class="admin-data-table" id="chestsTable">
+              <thead>
+                <tr>
+                  <th style="width: 180px;">Chest Code</th>
+                  <th>Name</th>
+                  <th style="width: 200px;">Number</th>
+                </tr>
+              </thead>
+              <tbody id="chestsTableBody">
+                <tr class="empty-state-row">
+                  <td colspan="3" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                    Select a program tab above to view candidate chest codes
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
            PAGE 8: ROLES VIEW (ROLE ACCOUNTS & PROGRAM ASSIGNMENT)
            =================================================================== -->
       <div class="data-subpage-view" id="rolesView" style="display: none;">
@@ -1116,6 +1212,52 @@
                 </tbody>
               </table>
             </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           SUBPAGE 3: CHESTS (PROGRAM TABS + CHEST CODE / NAME / NUMBER + EXCEL)
+           =================================================================== -->
+      <div class="data-subpage-view" id="chestsView" style="display: none;">
+        <section class="panel-card">
+          <div class="panel-header-row">
+            <div>
+              <h1 class="panel-heading">Program Chests</h1>
+              <p class="panel-subtitle">Select a program tab to view Chest Code, Name, and Number and download Excel</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="candidate-count-badge" id="chestsCountBadge">0 Candidates</span>
+              <button type="button" class="add-record-btn" id="downloadChestsExcelBtn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="valuation-program-tabs" id="chestsProgramTabs" style="margin-bottom: 18px;"></div>
+
+          <div class="table-wrapper">
+            <table class="admin-data-table" id="chestsTable">
+              <thead>
+                <tr>
+                  <th style="width: 180px;">Chest Code</th>
+                  <th>Name</th>
+                  <th style="width: 200px;">Number</th>
+                </tr>
+              </thead>
+              <tbody id="chestsTableBody">
+                <tr class="empty-state-row">
+                  <td colspan="3" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                    Select a program tab above to view candidate chest codes
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </div>

@@ -223,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'overviewView',
       'programsView',
       'candidatesView',
+      'chestsView',
       'questionView',
       'setExamPageView',
       'valuationView',
@@ -1177,6 +1178,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const savedTab = localStorage.getItem('sibaq_admin_active_tab');
           if (savedTab === 'Data:candidates') {
             if (typeof switchDataSubpage === 'function') switchDataSubpage('candidates');
+          } else if (savedTab === 'Data:chests') {
+            if (typeof switchDataSubpage === 'function') switchDataSubpage('chests');
           } else if (savedTab === 'Data:programs') {
             if (typeof switchDataSubpage === 'function') switchDataSubpage('programs');
           } else if (savedTab) {
@@ -1213,16 +1216,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Sidebar Submenu & Subpage View Navigation (All Programs & Candidates)
   const programsView = document.getElementById('programsView');
   const candidatesView = document.getElementById('candidatesView');
+  const chestsView = document.getElementById('chestsView');
   const questionView = document.getElementById('questionView');
   const setExamPageView = document.getElementById('setExamPageView');
   const submenuAllPrograms = document.getElementById('submenuAllPrograms');
   const submenuCandidates = document.getElementById('submenuCandidates');
+  const submenuChests = document.getElementById('submenuChests');
   const dataNavGroup = document.getElementById('dataNavGroup');
   const dataNavBtn = document.getElementById('dataNavBtn');
 
   function switchDataSubpage(subpage) {
     try {
-      localStorage.setItem('sibaq_admin_active_tab', subpage === 'candidates' ? 'Data:candidates' : 'Data:programs');
+      const tabKey =
+        subpage === 'candidates'
+          ? 'Data:candidates'
+          : subpage === 'chests'
+          ? 'Data:chests'
+          : 'Data:programs';
+      localStorage.setItem('sibaq_admin_active_tab', tabKey);
     } catch (e) {}
     hideAllMainSubviews();
     if (breadcrumbParent) breadcrumbParent.style.display = '';
@@ -1235,9 +1246,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (submenuCandidates) submenuCandidates.classList.add('active');
       if (submenuAllPrograms) submenuAllPrograms.classList.remove('active');
+      if (submenuChests) submenuChests.classList.remove('active');
       if (breadcrumbLabel) breadcrumbLabel.textContent = 'Candidates';
       loadAndRenderStudentsTable();
       showToast('Viewing Candidates');
+    } else if (subpage === 'chests') {
+      if (chestsView) {
+        chestsView.classList.add('active');
+        chestsView.style.display = 'flex';
+      }
+      if (submenuChests) submenuChests.classList.add('active');
+      if (submenuAllPrograms) submenuAllPrograms.classList.remove('active');
+      if (submenuCandidates) submenuCandidates.classList.remove('active');
+      if (breadcrumbLabel) breadcrumbLabel.textContent = 'Chests';
+      if (typeof loadAndRenderChestsView === 'function') loadAndRenderChestsView();
+      showToast('Viewing Program Chests');
     } else {
       // Default to 'programs'
       if (programsView) {
@@ -1246,6 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (submenuAllPrograms) submenuAllPrograms.classList.add('active');
       if (submenuCandidates) submenuCandidates.classList.remove('active');
+      if (submenuChests) submenuChests.classList.remove('active');
       if (breadcrumbLabel) breadcrumbLabel.textContent = 'All Programs';
       if (panelHeading) panelHeading.textContent = 'All Programs';
       if (panelSubtitle) panelSubtitle.textContent = 'Manage festival programs, categories, and registered candidates';
@@ -1272,6 +1296,188 @@ document.addEventListener('DOMContentLoaded', () => {
       e.stopPropagation();
       switchDataSubpage('candidates');
     });
+  }
+
+  if (submenuChests) {
+    submenuChests.addEventListener('click', (e) => {
+      e.stopPropagation();
+      switchDataSubpage('chests');
+    });
+  }
+
+  // ==========================================================================
+  // Chests Subpage (Program Tabs + Chest Code / Name / Number + Excel Export)
+  // ==========================================================================
+  const chestsProgramTabs = document.getElementById('chestsProgramTabs');
+  const chestsTableBody = document.getElementById('chestsTableBody');
+  const chestsCountBadge = document.getElementById('chestsCountBadge');
+  const downloadChestsExcelBtn = document.getElementById('downloadChestsExcelBtn');
+  let activeChestsProgramKey = '';
+  let activeChestsExportRows = [];
+  let activeChestsProgramLabel = 'Program';
+
+  function exportChestsRowsToExcel(progLabel, rows) {
+    if (!rows || rows.length === 0) {
+      showToast('No candidates in this program to export');
+      return;
+    }
+    const safeName = String(progLabel || 'program')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'program';
+    const fileName = `${safeName}_chests.xlsx`;
+
+    if (window.XLSX && window.XLSX.utils) {
+      const sheetData = rows.map((r) => ({
+        'Chest Code': r.chestCode,
+        'Name': r.name,
+        'Number': r.number
+      }));
+      const ws = window.XLSX.utils.json_to_sheet(sheetData);
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, ws, 'Chests');
+      window.XLSX.writeFile(wb, fileName);
+      showToast(`Downloaded ${fileName}`);
+    } else {
+      const csvRows = [
+        ['Chest Code', 'Name', 'Number'],
+        ...rows.map((r) => [r.chestCode, r.name, r.number])
+      ];
+      const csv = csvRows
+        .map((line) => line.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeName}_chests.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${safeName}_chests.csv`);
+    }
+  }
+
+  if (downloadChestsExcelBtn) {
+    downloadChestsExcelBtn.addEventListener('click', () => {
+      exportChestsRowsToExcel(activeChestsProgramLabel, activeChestsExportRows);
+    });
+  }
+
+  async function loadAndRenderChestsView() {
+    if (!chestsProgramTabs || !chestsTableBody) return;
+    try {
+      const [records, allStudents] = await Promise.all([
+        getAllRecordsFromDB(),
+        getAllStudentsFromDB()
+      ]);
+
+      // Build unique programs from records
+      const progMap = new Map();
+      records.forEach((r) => {
+        const pName = String(r.programName || '').trim();
+        if (!pName) return;
+        const key = pName.toLowerCase();
+        if (!progMap.has(key)) {
+          progMap.set(key, {
+            key,
+            label: pName,
+            slug: r.slug || r.id || ''
+          });
+        }
+      });
+
+      // Group registered students by programName
+      const studentsByProg = new Map();
+      allStudents.forEach((s) => {
+        const pName = String(s.programName || '').trim();
+        if (!pName) return;
+        const key = pName.toLowerCase();
+        if (!studentsByProg.has(key)) studentsByProg.set(key, []);
+        studentsByProg.get(key).push({
+          chestCode: String(s.chestNo || '').trim(),
+          name: String(s.name || '').trim(),
+          number: String(s.mobileNo || '').trim()
+        });
+        if (!progMap.has(key)) {
+          progMap.set(key, { key, label: pName, slug: '' });
+        }
+      });
+
+      const programsList = Array.from(progMap.values());
+      chestsProgramTabs.innerHTML = '';
+
+      if (programsList.length === 0) {
+        chestsProgramTabs.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">No programs created yet.</span>';
+        chestsTableBody.innerHTML = `
+          <tr class="empty-state-row">
+            <td colspan="3" style="text-align:center; padding:36px 20px; color:var(--text-muted);">No programs available</td>
+          </tr>
+        `;
+        if (chestsCountBadge) chestsCountBadge.textContent = '0 Candidates';
+        activeChestsExportRows = [];
+        return;
+      }
+
+      if (!activeChestsProgramKey || !progMap.has(activeChestsProgramKey)) {
+        activeChestsProgramKey = programsList[0].key;
+      }
+
+      const renderSelectedProgramChests = (progKey) => {
+        activeChestsProgramKey = progKey;
+        const info = progMap.get(progKey);
+        activeChestsProgramLabel = info ? info.label : 'Program';
+        const rows = (studentsByProg.get(progKey) || []).sort((a, b) =>
+          a.chestCode.localeCompare(b.chestCode, undefined, { numeric: true })
+        );
+        activeChestsExportRows = rows;
+
+        if (chestsCountBadge) {
+          chestsCountBadge.textContent = `${rows.length} Candidate${rows.length === 1 ? '' : 's'}`;
+        }
+
+        chestsTableBody.innerHTML = '';
+        if (rows.length === 0) {
+          chestsTableBody.innerHTML = `
+            <tr class="empty-state-row">
+              <td colspan="3" style="text-align:center; padding:36px 20px; color:var(--text-muted);">
+                No candidates assigned to "${escapeHtml(activeChestsProgramLabel)}" yet.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        rows.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><span class="id-tag">${escapeHtml(item.chestCode)}</span></td>
+            <td><strong style="color:var(--text-main);">${escapeHtml(item.name)}</strong></td>
+            <td><span style="font-family:'JetBrains Mono',monospace; color:var(--text-muted);">${escapeHtml(item.number || '—')}</span></td>
+          `;
+          chestsTableBody.appendChild(tr);
+        });
+      };
+
+      programsList.forEach((info) => {
+        const count = (studentsByProg.get(info.key) || []).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `valuation-prog-tab ${activeChestsProgramKey === info.key ? 'active' : ''}`;
+        btn.innerHTML = `<span>${escapeHtml(info.label)}</span><span class="valuation-tab-count">${count}</span>`;
+        btn.addEventListener('click', () => {
+          chestsProgramTabs.querySelectorAll('.valuation-prog-tab').forEach((t) => t.classList.remove('active'));
+          btn.classList.add('active');
+          renderSelectedProgramChests(info.key);
+        });
+        chestsProgramTabs.appendChild(btn);
+      });
+
+      renderSelectedProgramChests(activeChestsProgramKey);
+    } catch (err) {
+      console.error('Error loading Chests view:', err);
+    }
   }
 
   // Render rows from IndexedDB into table
