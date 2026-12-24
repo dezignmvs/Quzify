@@ -893,6 +893,33 @@ document.addEventListener('DOMContentLoaded', () => {
   let realtimeUnsubRecords = null;
   let realtimeUnsubStudents = null;
 
+  // In-memory cache & deduped fetchers for fast UI & zero redundant Firestore reads
+  let _recordsCache = null;
+  let _recordsCacheTime = 0;
+  let _recordsInFlight = null;
+  let _studentsCache = null;
+  let _studentsCacheTime = 0;
+  let _studentsInFlight = null;
+  let _lastRecordsIdbSync = 0;
+  let _lastStudentsIdbSync = 0;
+  let _rtRecordsDebounce = null;
+  let _rtStudentsDebounce = null;
+
+  function isViewVisible(viewId) {
+    const el = document.getElementById(viewId);
+    return Boolean(el && el.style.display !== 'none' && el.classList.contains('active'));
+  }
+
+  function renderActiveDashboardViewOnly() {
+    if (isViewVisible('programsView')) loadAndRenderTable();
+    else if (isViewVisible('candidatesView')) loadAndRenderStudentsTable();
+    else if (isViewVisible('chestsView') && typeof loadAndRenderChestsView === 'function') loadAndRenderChestsView();
+    else if (isViewVisible('questionView')) loadAndRenderQuestionTable();
+    else if (isViewVisible('valuationView') && typeof loadAndRenderValuationTable === 'function') loadAndRenderValuationTable();
+    else if (isViewVisible('resultScheduleView') && typeof loadAndRenderScheduledPrograms === 'function') loadAndRenderScheduledPrograms();
+    else if (isViewVisible('overviewView') && typeof loadAndRenderOverview === 'function') loadAndRenderOverview();
+  }
+
   function subscribeRealtimeUpdates() {
     if (!window.SibaqFirebase?.db || !window.SibaqFirebase?.onSnapshot) return;
     const { collection, onSnapshot } = window.SibaqFirebase;
@@ -900,18 +927,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       if (realtimeUnsubRecords) realtimeUnsubRecords();
-      realtimeUnsubRecords = onSnapshot(collection(fdb, STORE_NAME), () => {
+      realtimeUnsubRecords = onSnapshot(collection(fdb, STORE_NAME), (snap) => {
+        const list = [];
+        snap.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        _recordsCache = list;
+        _recordsCacheTime = Date.now();
+        if (Date.now() - _lastRecordsIdbSync > 10000) {
+          _lastRecordsIdbSync = Date.now();
+          syncStoreToIndexedDB(STORE_NAME, list).catch(() => {});
+        }
+
         if (isSharedExamStandaloneMode) return;
         if (isSharedValuationStandaloneMode) {
           if (!activeValuationSubmission && typeof loadAndRenderValuationTable === 'function') {
-            loadAndRenderValuationTable();
+            clearTimeout(_rtRecordsDebounce);
+            _rtRecordsDebounce = setTimeout(() => loadAndRenderValuationTable(), 160);
           }
           return;
         }
-        loadAndRenderTable();
-        loadAndRenderQuestionTable();
-        if (typeof loadAndRenderValuationTable === 'function') loadAndRenderValuationTable();
-        if (typeof loadAndRenderScheduledPrograms === 'function') loadAndRenderScheduledPrograms();
+        clearTimeout(_rtRecordsDebounce);
+        _rtRecordsDebounce = setTimeout(() => renderActiveDashboardViewOnly(), 160);
       }, (err) => {
         console.warn('Realtime records listener notice:', err);
       });
@@ -921,9 +958,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       if (realtimeUnsubStudents) realtimeUnsubStudents();
-      realtimeUnsubStudents = onSnapshot(collection(fdb, STUDENTS_STORE), () => {
+      realtimeUnsubStudents = onSnapshot(collection(fdb, STUDENTS_STORE), (snap) => {
+        const list = [];
+        snap.forEach((docSnap) => {
+          list.push({ ...docSnap.data(), chestNo: docSnap.data().chestNo || docSnap.id, _docId: docSnap.id });
+        });
+        _studentsCache = list;
+        _studentsCacheTime = Date.now();
+        if (Date.now() - _lastStudentsIdbSync > 10000) {
+          _lastStudentsIdbSync = Date.now();
+          syncStoreToIndexedDB(STUDENTS_STORE, list).catch(() => {});
+        }
+
         if (isSharedExamStandaloneMode || isSharedValuationStandaloneMode) return;
-        loadAndRenderStudentsTable();
+        clearTimeout(_rtStudentsDebounce);
+        _rtStudentsDebounce = setTimeout(() => {
+          if (isViewVisible('candidatesView')) loadAndRenderStudentsTable();
+          else if (isViewVisible('chestsView') && typeof loadAndRenderChestsView === 'function') loadAndRenderChestsView();
+          else if (isViewVisible('valuationView') && typeof loadAndRenderValuationTable === 'function') loadAndRenderValuationTable();
+        }, 160);
       }, (err) => {
         console.warn('Realtime students listener notice:', err);
       });
@@ -1047,22 +1100,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => {});
   }
 
-  // Retrieve all records from Firebase Firestore (with fallback)
-  async function getAllRecordsFromDB() {
+  // Retrieve all records from Firebase Firestore (with in-memory cache + deduped fetch)
+  async function getAllRecordsFromDB(forceRefresh = false) {
+    if (!forceRefresh && _recordsCache && (Date.now() - _recordsCacheTime < 4000)) {
+      return _recordsCache;
+    }
+    if (_recordsInFlight) return _recordsInFlight;
+
     const fdb = getFirebaseDB();
     if (fdb) {
-      try {
-        const { collection, getDocs } = window.SibaqFirebase;
-        const snap = await getDocs(collection(fdb, STORE_NAME));
-        const list = [];
-        snap.forEach((docSnap) => {
-          list.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        syncStoreToIndexedDB(STORE_NAME, list).catch(() => {});
-        return list;
-      } catch (err) {
-        console.warn('Firestore fetch records note (using local cache):', err);
-      }
+      _recordsInFlight = (async () => {
+        try {
+          const { collection, getDocs } = window.SibaqFirebase;
+          const snap = await getDocs(collection(fdb, STORE_NAME));
+          const list = [];
+          snap.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          _recordsCache = list;
+          _recordsCacheTime = Date.now();
+          if (Date.now() - _lastRecordsIdbSync > 10000) {
+            _lastRecordsIdbSync = Date.now();
+            syncStoreToIndexedDB(STORE_NAME, list).catch(() => {});
+          }
+          return list;
+        } catch (err) {
+          console.warn('Firestore fetch records note (using local cache):', err);
+          return getAllRecordsFromIndexedDB();
+        } finally {
+          _recordsInFlight = null;
+        }
+      })();
+      return _recordsInFlight;
     }
     return getAllRecordsFromIndexedDB();
   }
@@ -1070,6 +1139,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Save (insert or update) record in Firebase Firestore
   async function saveRecordToDB(record) {
     const fdb = getFirebaseDB();
+    _recordsCache = null;
     saveRecordToIndexedDB(record).catch(() => {});
 
     if (fdb) {
@@ -1088,20 +1158,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Delete record from Firebase Firestore by ID
   async function deleteRecordFromDB(id) {
     const fdb = getFirebaseDB();
+    const prevCache = _recordsCache;
+    _recordsCache = null;
     deleteRecordFromIndexedDB(id).catch(() => {});
 
     if (fdb) {
       try {
-        const { collection, getDocs, doc, deleteDoc } = window.SibaqFirebase;
-        const docRef = doc(fdb, STORE_NAME, String(id));
-        await deleteDoc(docRef);
-        // Also remove any doc whose internal id matches (in case docSnap.id differs)
-        const snap = await getDocs(collection(fdb, STORE_NAME));
-        const targetLower = String(id).trim().toLowerCase();
-        for (const d of snap.docs) {
-          const dId = String(d.data()?.id || d.id).trim().toLowerCase();
-          if (d.id.trim().toLowerCase() === targetLower || dId === targetLower) {
-            await deleteDoc(d.ref);
+        const { doc, deleteDoc } = window.SibaqFirebase;
+        await deleteDoc(doc(fdb, STORE_NAME, String(id)));
+        if (Array.isArray(prevCache)) {
+          const targetLower = String(id).trim().toLowerCase();
+          for (const rec of prevCache) {
+            const rId = String(rec.id || '').trim().toLowerCase();
+            if (rId === targetLower && String(rec.id) !== String(id)) {
+              await deleteDoc(doc(fdb, STORE_NAME, String(rec.id)));
+            }
           }
         }
         return;
@@ -1111,22 +1182,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Retrieve all registered students from Firebase Firestore
-  async function getAllStudentsFromDB() {
+  // Retrieve all registered students from Firebase Firestore (with in-memory cache + deduped fetch)
+  async function getAllStudentsFromDB(forceRefresh = false) {
+    if (!forceRefresh && _studentsCache && (Date.now() - _studentsCacheTime < 4000)) {
+      return _studentsCache;
+    }
+    if (_studentsInFlight) return _studentsInFlight;
+
     const fdb = getFirebaseDB();
     if (fdb) {
-      try {
-        const { collection, getDocs } = window.SibaqFirebase;
-        const snap = await getDocs(collection(fdb, STUDENTS_STORE));
-        const list = [];
-        snap.forEach((docSnap) => {
-          list.push({ ...docSnap.data(), chestNo: docSnap.data().chestNo || docSnap.id });
-        });
-        syncStoreToIndexedDB(STUDENTS_STORE, list).catch(() => {});
-        return list;
-      } catch (err) {
-        console.warn('Firestore fetch students note (using local cache):', err);
-      }
+      _studentsInFlight = (async () => {
+        try {
+          const { collection, getDocs } = window.SibaqFirebase;
+          const snap = await getDocs(collection(fdb, STUDENTS_STORE));
+          const list = [];
+          snap.forEach((docSnap) => {
+            list.push({ ...docSnap.data(), chestNo: docSnap.data().chestNo || docSnap.id, _docId: docSnap.id });
+          });
+          _studentsCache = list;
+          _studentsCacheTime = Date.now();
+          if (Date.now() - _lastStudentsIdbSync > 10000) {
+            _lastStudentsIdbSync = Date.now();
+            syncStoreToIndexedDB(STUDENTS_STORE, list).catch(() => {});
+          }
+          return list;
+        } catch (err) {
+          console.warn('Firestore fetch students note (using local cache):', err);
+          return getAllStudentsFromIndexedDB();
+        } finally {
+          _studentsInFlight = null;
+        }
+      })();
+      return _studentsInFlight;
     }
     return getAllStudentsFromIndexedDB();
   }
@@ -1134,6 +1221,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Save student to Firebase Firestore
   async function saveStudentToDB(student) {
     const fdb = getFirebaseDB();
+    _studentsCache = null;
     saveStudentToIndexedDB(student).catch(() => {});
 
     if (fdb) {
@@ -1152,20 +1240,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // Delete student from Firebase Firestore by chestNo
   async function deleteStudentFromDB(chestNo) {
     const fdb = getFirebaseDB();
+    const prevCache = _studentsCache;
+    _studentsCache = null;
     deleteStudentFromIndexedDB(chestNo).catch(() => {});
 
     if (fdb) {
       try {
-        const { collection, getDocs, doc, deleteDoc } = window.SibaqFirebase;
-        const docRef = doc(fdb, STUDENTS_STORE, String(chestNo));
-        await deleteDoc(docRef);
-        // Also remove any doc whose internal chestNo or doc ID matches (case-insensitive)
-        const snap = await getDocs(collection(fdb, STUDENTS_STORE));
-        const targetLower = String(chestNo).trim().toLowerCase();
-        for (const d of snap.docs) {
-          const dChest = String(d.data()?.chestNo || d.id).trim().toLowerCase();
-          if (d.id.trim().toLowerCase() === targetLower || dChest === targetLower) {
-            await deleteDoc(d.ref);
+        const { doc, deleteDoc } = window.SibaqFirebase;
+        await deleteDoc(doc(fdb, STUDENTS_STORE, String(chestNo)));
+        if (Array.isArray(prevCache)) {
+          const targetLower = String(chestNo).trim().toLowerCase();
+          for (const s of prevCache) {
+            const sDocId = String(s._docId || s.chestNo || '').trim();
+            const sChest = String(s.chestNo || '').trim().toLowerCase();
+            if ((sDocId.toLowerCase() === targetLower || sChest === targetLower) && sDocId && sDocId !== String(chestNo)) {
+              await deleteDoc(doc(fdb, STUDENTS_STORE, sDocId));
+            }
           }
         }
         return;
@@ -1175,7 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Initialize DB and load tables (starts empty, connects to Firebase Cloud Firestore)
+  // Initialize DB and load active view (fast, deduped)
   async function initDatabase() {
     try {
       if (isSharedExamStandaloneMode) {
@@ -1185,28 +1275,31 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       subscribeRealtimeUpdates();
       if (!isSharedExamStandaloneMode && !isSharedValuationStandaloneMode) {
-        await loadAndRenderTable();
-        await loadAndRenderStudentsTable();
-        await loadAndRenderQuestionTable();
-        if (typeof loadAndRenderValuationTable === 'function') await loadAndRenderValuationTable();
-        if (typeof loadAndRenderScheduledPrograms === 'function') await loadAndRenderScheduledPrograms();
+        // Pre-warm cache once in parallel
+        await Promise.all([getAllRecordsFromDB(), getAllStudentsFromDB()]);
 
-        // Restore last active sidebar tab on page refresh
+        // Restore last active sidebar tab on page refresh (which renders that tab)
+        let restored = false;
         try {
           const savedTab = localStorage.getItem('sibaq_admin_active_tab');
           if (savedTab === 'Data:candidates') {
-            if (typeof switchDataSubpage === 'function') switchDataSubpage('candidates');
+            if (typeof switchDataSubpage === 'function') { switchDataSubpage('candidates'); restored = true; }
           } else if (savedTab === 'Data:chests') {
-            if (typeof switchDataSubpage === 'function') switchDataSubpage('chests');
+            if (typeof switchDataSubpage === 'function') { switchDataSubpage('chests'); restored = true; }
           } else if (savedTab === 'Data:programs') {
-            if (typeof switchDataSubpage === 'function') switchDataSubpage('programs');
+            if (typeof switchDataSubpage === 'function') { switchDataSubpage('programs'); restored = true; }
           } else if (savedTab) {
             const targetLink = document.querySelector(`.sidebar-menu .nav-link[data-tab="${CSS.escape(savedTab)}"]`);
             if (targetLink && targetLink.style.display !== 'none') {
               targetLink.click();
+              restored = true;
             }
           }
         } catch (e) {}
+
+        if (!restored) {
+          renderActiveDashboardViewOnly();
+        }
       }
     } catch (err) {
       console.warn('Database initialization note:', err);
@@ -1215,6 +1308,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Re-subscribe and refresh when Firebase auth is confirmed
   window.addEventListener('firebase-auth-ready', () => {
+    _recordsCache = null;
+    _studentsCache = null;
     subscribeRealtimeUpdates();
     if (isSharedExamStandaloneMode) {
       activateSharedExamBuilderFromUrl();
@@ -1224,11 +1319,7 @@ document.addEventListener('DOMContentLoaded', () => {
       activateSharedValuationFromUrl();
       return;
     }
-    loadAndRenderTable();
-    loadAndRenderStudentsTable();
-    loadAndRenderQuestionTable();
-    if (typeof loadAndRenderValuationTable === 'function') loadAndRenderValuationTable();
-    if (typeof loadAndRenderScheduledPrograms === 'function') loadAndRenderScheduledPrograms();
+    renderActiveDashboardViewOnly();
   });
 
   // Sidebar Submenu & Subpage View Navigation (All Programs & Candidates)
