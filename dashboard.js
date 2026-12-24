@@ -2443,40 +2443,9 @@ document.addEventListener('DOMContentLoaded', () => {
       examSubmissionChestCode.textContent = `#${participant.chestNo}`;
     }
 
-    // Show ONLY "Submitted" on manual submit; show review only if auto-submitted or needed
+    // Show ONLY "Submitted" on submit
     if (examSubmissionResultsBox) {
       examSubmissionResultsBox.style.display = 'none';
-    }
-    if (examResultScoreBadge) {
-      examResultScoreBadge.textContent = `Score: ${reviewData.totalMarks} / ${reviewData.maxMarks} Pts (${reviewData.percentage}%)`;
-    }
-    if (examResultCorrectCount) {
-      examResultCorrectCount.textContent = `✓ ${reviewData.correctCount} Correct (True)`;
-    }
-    if (examResultWrongCount) {
-      examResultWrongCount.textContent = `✗ ${reviewData.wrongCount} Incorrect (False)`;
-    }
-    if (examResultsReviewList) {
-      examResultsReviewList.innerHTML = reviewData.reviews.map((r) => `
-        <div class="result-review-card ${r.isCorrect ? 'is-correct' : 'is-wrong'}">
-          <div class="result-review-header">
-            <span class="result-status-tag ${r.isCorrect ? 'correct' : 'wrong'}">
-              ${r.isCorrect ? '✓ True (Correct)' : '✗ False (Incorrect)'}
-            </span>
-            <span class="result-points-tag">${r.earnedPts} / ${r.maxPts} Pts</span>
-          </div>
-          <div class="result-q-prompt"><strong>Q${r.qNum}:</strong> ${escapeHtml(r.prompt)}</div>
-          <div class="result-ans-row">
-            <span class="result-ans-label">Your Answer:</span>
-            <span class="result-ans-val ${r.isCorrect ? 'correct-text' : 'wrong-text'}">${escapeHtml(r.studentAnsDisplay)}</span>
-          </div>
-          ${!r.isCorrect ? `
-          <div class="result-ans-row">
-            <span class="result-ans-label">Correct Key:</span>
-            <span class="result-ans-val correct-text">${escapeHtml(r.expectedAnsDisplay)}</span>
-          </div>` : ''}
-        </div>
-      `).join('');
     }
 
     // Restart CSS animations cleanly
