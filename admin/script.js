@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           showAlert('Admin credentials verified! Loading dashboard...', 'success');
           setTimeout(() => {
-            window.location.href = 'dashboard.html';
+            window.location.href = window.location.pathname.includes('/admin/') ? 'dashboard.html' : '/admin/dashboard.html';
           }, 500);
         } else if (matchedRole) {
           try {
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           showAlert(`Judge "${matchedRole.username}" verified! Loading assigned panel...`, 'success');
           setTimeout(() => {
-            window.location.href = 'dashboard.html';
+            window.location.href = window.location.pathname.includes('/admin/') ? 'dashboard.html' : '/admin/dashboard.html';
           }, 500);
         } else {
           showAlert('Invalid username/email or password. Please try again.', 'error');
