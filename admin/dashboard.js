@@ -4941,13 +4941,14 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
       );
 
       if (matching.length > 0) {
-        for (let i = 0; i < matching.length; i++) {
-          const updatedRecord = {
-            ...matching[i],
-            ...examPayload
-          };
-          await saveRecordToDB(updatedRecord);
-        }
+        await Promise.all(
+          matching.map((rec) =>
+            saveRecordToDB({
+              ...rec,
+              ...examPayload
+            })
+          )
+        );
       } else {
         // Ensure a program record exists in DB when saved via shared link
         const newRec = {
@@ -7187,14 +7188,16 @@ Now convert the following bulk exam text (keeping 100% of the full text for ever
           const matchingRecs = allRecords.filter(
             (r) => makeProgramExamKey(r.programName, r.category) === prog.key
           );
-          for (const rec of matchingRecs) {
-            await saveRecordToDB({
-              ...rec,
-              examFromTime: fromTime,
-              examToTime: toTime,
-              examDuration: examDurationStr
-            });
-          }
+          await Promise.all(
+            matchingRecs.map((rec) =>
+              saveRecordToDB({
+                ...rec,
+                examFromTime: fromTime,
+                examToTime: toTime,
+                examDuration: examDurationStr
+              })
+            )
+          );
         }
 
         saveProgramSchedulesMap(schedulesMap);
