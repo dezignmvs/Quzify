@@ -242,6 +242,11 @@ document.addEventListener('DOMContentLoaded', () => {
         lockReason: attemptPayload.lockReason || '',
         savedAnswers: attemptPayload.answers || {},
         reopenCount: prog.reopenCount || 0,
+        reopenConsumedCount: Math.max(
+          Number(prog.reopenConsumedCount || 0),
+          Number(prog.reopenCount || 0),
+          Number(attemptPayload.reopenConsumedCount || 0)
+        ),
         ...(attemptPayload.timeTakenSeconds !== undefined ? { timeTakenSeconds: attemptPayload.timeTakenSeconds } : {}),
         ...(attemptPayload.totalAllowedSeconds !== undefined ? { totalAllowedSeconds: attemptPayload.totalAllowedSeconds } : {}),
         lastSavedAt: Date.now()
@@ -288,14 +293,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const recordReopenCount = Number(evt.reopenCount || 0);
     const localReopenCount = Number(localAttempt?.reopenCount || 0);
+    const consumedCount = Math.max(
+      Number(evt.reopenConsumedCount || 0),
+      Number(localAttempt?.reopenConsumedCount || 0)
+    );
+    const isFreshReopen =
+      recordReopenCount > 0 &&
+      (evt.examStatus === 'reopened' || recordReopenCount > localReopenCount) &&
+      consumedCount < recordReopenCount;
 
-    // If Admin reopened a new chance (recordReopenCount > localReopenCount or evt.examLocked === false with reopenCount > 0)
-    if (recordReopenCount > localReopenCount) {
+    // If Admin freshly reopened a new chance and candidate hasn't accessed it yet
+    if (isFreshReopen) {
       saveCandidateAttemptLocal(key, {
         locked: false,
         status: 'reopened',
         lockReason: '',
         reopenCount: recordReopenCount,
+        reopenConsumedCount: consumedCount,
         answers: localAttempt?.answers || evt.savedAnswers || {}
       });
       return {
@@ -304,6 +318,17 @@ document.addEventListener('DOMContentLoaded', () => {
         reopenCount: recordReopenCount,
         statusLabel: `Reopened (Chance #${recordReopenCount + 1})`,
         lockReason: ''
+      };
+    }
+
+    // If candidate already accessed this reopen (or exited/refreshed after accessing it), lock until Admin reopens again
+    if (recordReopenCount > 0 && consumedCount >= recordReopenCount && evt.examStatus !== 'reopened') {
+      return {
+        isLocked: true,
+        isReopened: false,
+        reopenCount: recordReopenCount,
+        statusLabel: 'Locked • Reopen Used',
+        lockReason: evt.lockReason || localAttempt?.lockReason || 'Reopen chance already accessed'
       };
     }
 
@@ -584,9 +609,62 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  let _isLoggingOutDeleted = false;
+  function forceLogoutDeletedCandidate() {
+    if (_isLoggingOutDeleted) return;
+    _isLoggingOutDeleted = true;
+    isExamActive = false;
+    clearExamCountdownTimer();
+    if (candidateExamModal) {
+      candidateExamModal.classList.remove('open');
+      candidateExamModal.setAttribute('aria-hidden', 'true');
+    }
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch (e) {}
+    try {
+      sessionStorage.removeItem('sibaq_participant');
+    } catch (e) {}
+    showToast('Your candidate account has been removed by Admin.');
+    setTimeout(() => {
+      window.location.replace('quiz.html');
+    }, 650);
+  }
+
+  async function verifyCandidateStillExistsInDB() {
+    if (!window.SibaqFirebase?.db || !window.SibaqFirebase?.collection || !window.SibaqFirebase?.getDocs) {
+      return true;
+    }
+    try {
+      const { db, collection, getDocs } = window.SibaqFirebase;
+      const snap = await getDocs(collection(db, 'students'));
+      const lowerCode = String(participant.chestNo || '').trim().toLowerCase();
+      let found = false;
+      snap.forEach((docSnap) => {
+        const d = docSnap.data() || {};
+        const dChest = String(d.chestNo || docSnap.id || '').trim().toLowerCase();
+        if (dChest && dChest === lowerCode) {
+          found = true;
+        }
+      });
+      if (!found) {
+        forceLogoutDeletedCandidate();
+        return false;
+      }
+    } catch (e) {
+      // Ignore transient network errors
+    }
+    return true;
+  }
+
   // Refresh candidate's assigned programs from IndexedDB + Firebase Firestore
   async function syncCandidatePrograms() {
     try {
+      const stillExists = await verifyCandidateStillExistsInDB();
+      if (!stillExists) return;
+
       const recordsMap = new Map();
       const localRecords = await getStoreAllFromIndexedDB(STORE_NAME);
       localRecords.forEach((r) => {
@@ -646,6 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
             examStatus: r.examStatus || '',
             lockReason: r.lockReason || '',
             reopenCount: Number(r.reopenCount || 0),
+            reopenConsumedCount: Number(r.reopenConsumedCount || 0),
             savedAnswers: r.savedAnswers || {},
             valuated: Boolean(r.valuated),
             totalAwardedMarks: r.totalAwardedMarks,
@@ -871,6 +950,10 @@ document.addEventListener('DOMContentLoaded', () => {
       locked: false,
       status: 'in_progress',
       reopenCount: activeProgram.reopenCount || 0,
+      reopenConsumedCount: Math.max(
+        Number(activeProgram.reopenConsumedCount || 0),
+        Number(activeProgram.reopenCount || 0)
+      ),
       answers: currentAnswers
     });
   }
@@ -2470,10 +2553,19 @@ document.addEventListener('DOMContentLoaded', () => {
   async function startFullscreenSlideExam(prog) {
     if (!candidateExamModal) return;
 
+    const stillExists = await verifyCandidateStillExistsInDB();
+    if (!stillExists) return;
+
     const lockState = resolveProgramLockState(prog);
     if (lockState.isLocked) {
       showToast('This exam is locked. Ask Admin to reopen another chance.');
       return;
+    }
+
+    // Mark current reopen chance as accessed so candidate cannot re-enter the same reopen again
+    if (Number(prog.reopenCount || 0) > 0) {
+      prog.reopenConsumedCount = Number(prog.reopenCount || 0);
+      prog.examStatus = 'in_progress';
     }
 
     const schedCheck = evaluateProgramScheduleWindow(prog.examFromTime, prog.examToTime, lockState.isReopened);
@@ -2782,6 +2874,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const { db, collection, onSnapshot } = window.SibaqFirebase;
         onSnapshot(collection(db, STORE_NAME), () => {
           syncCandidatePrograms();
+        });
+        // Real-time watch on students collection: auto-logout immediately if candidate account is deleted
+        onSnapshot(collection(db, 'students'), (snap) => {
+          const lowerCode = String(participant.chestNo || '').trim().toLowerCase();
+          let found = false;
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            const dChest = String(d.chestNo || docSnap.id || '').trim().toLowerCase();
+            if (dChest && dChest === lowerCode) {
+              found = true;
+            }
+          });
+          if (!found) {
+            forceLogoutDeletedCandidate();
+          }
         });
       } catch (e) {}
     }
